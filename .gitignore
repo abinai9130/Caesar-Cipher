@@ -91,3 +91,23 @@ typings/
 
 
 # End of https://www.gitignore.io/api/node,macos
+
+### Python ###
+__pycache__/
+*.py[cod]
+
+### .NET / C# ###
+bin/
+obj/
+
+### Java ###
+*.class
+
+### C / C++ ###
+*.o
+*.out
+caesar_cpp
+
+### Swift ###
+.build/
+test_swift

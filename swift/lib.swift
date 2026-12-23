@@ -1,26 +1,46 @@
 /*********************************
  *
  * Use: "Hello World!".encrypt(4)
- * => "Lipps$[svph%"
- *      "Lipps$[svph%".decrypt(4)
+ * => "Lipps Asvph!"
+ *      "Lipps Asvph!".decrypt(4)
  * => "Hello World!"
  *
  *********************************/
 extension String {
-    func encrypt(_ n: Int) -> String {
-        var out = "";
-        let unicode = Array(self.unicodeScalars.map { $0.value }).map { Int($0) }
-        for i in unicode {
-            out += String(Character(UnicodeScalar(i + n)!))
+    private static func normalizeShift(_ n: Int) -> Int {
+        let mod = n % 26
+        return mod < 0 ? mod + 26 : mod
+    }
+
+    private func shiftAlphabet(by normalizedShift: Int) -> String {
+        var out = ""
+        out.reserveCapacity(self.count)
+
+        for scalar in self.unicodeScalars {
+            let value = Int(scalar.value)
+            if value >= 65 && value <= 90 {
+                let shifted = 65 + (value - 65 + normalizedShift) % 26
+                if let newScalar = UnicodeScalar(shifted) {
+                    out.unicodeScalars.append(newScalar)
+                }
+            } else if value >= 97 && value <= 122 {
+                let shifted = 97 + (value - 97 + normalizedShift) % 26
+                if let newScalar = UnicodeScalar(shifted) {
+                    out.unicodeScalars.append(newScalar)
+                }
+            } else {
+                out.unicodeScalars.append(scalar)
+            }
         }
         return out
     }
+
+    func encrypt(_ n: Int) -> String {
+        return shiftAlphabet(by: String.normalizeShift(n))
+    }
+
     func decrypt(_ n: Int) -> String {
-        var out = "";
-        let unicode = Array(self.unicodeScalars.map { $0.value }).map { Int($0) }
-        for i in unicode {
-            out += String(Character(UnicodeScalar(i - n)!))
-        }
-        return out
+        let inverse = (26 - String.normalizeShift(n)) % 26
+        return shiftAlphabet(by: inverse)
     }
 }

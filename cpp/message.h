@@ -1,18 +1,18 @@
 #ifndef MESSAGE_H
 #define MESSAGE_H
 #include <iostream>
-#include <vector>
+#include <string>
 
 class message
 {
     public:
         void encrypt(std::string messageToEncrypt, int setShift);
-        void decrypt();
+        void decrypt() const;
+        static std::string shiftText(const std::string& text, int shift);
 
     private:
-        std::vector<char> alpha, encryptedMessage;
-        std::string messageToEncrypt, stre;
-        int setShift;
+        std::string stre;
+        int setShift = 0;
 };
 
 #endif // MESSAGE_H

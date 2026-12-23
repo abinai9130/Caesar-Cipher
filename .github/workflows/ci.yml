@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "6.0.x"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "21"
+
+      - name: Run JavaScript tests
+        run: npm test
+
+      - name: Run Python checks
+        run: |
+          python3 -c '
+          import sys
+          sys.path.insert(0, "py")
+          from encrypt import encrypt
+          from decrypt import decrypt
+          from bruteforce import bruteforce
+          assert encrypt("Hello World!", 4) == "Lipps Asvph!"
+          assert decrypt("Lipps Asvph!", 4) == "Hello World!"
+          assert encrypt("message", 98) == "gymmuay"
+          assert decrypt("gymmuay", 98) == "message"
+          assert encrypt("attack", -4) == "wppwyg"
+          assert decrypt("wppwyg", -4) == "attack"
+          assert bruteforce("gymmuay", print_results=False)[20] == "message"
+          print("All Python checks passed.")
+          '
+
+      - name: Build and run C++
+        run: |
+          g++ -Wall -Wextra -std=c++17 cpp/main.cpp cpp/message.cpp -o /tmp/caesar_cpp
+          /tmp/caesar_cpp
+
+      - name: Compile Java
+        run: javac -d /tmp/java_classes java/CaesarCipher.java java/edu/duke/*.java java/resources/*.java
+
+      - name: Run C# tests
+        run: dotnet test CaesarSolution.sln

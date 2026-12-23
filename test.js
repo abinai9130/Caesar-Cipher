@@ -1,15 +1,23 @@
-// Test made using EyeJS - https://eye.js.org
+const assert = require("assert");
+const path = require("path");
 
-const path = require('path').normalize(__testDir + "/../js/")
+const { encrypt, decrypt } = require(path.join(__dirname, "js", "lib.js"));
 
-const encrypt = require(path + "encrypt.js")
-const decrypt = require(path + "decrypt.js")
+// Encryption
+assert.strictEqual(encrypt("Hello World!", 4), "Lipps Asvph!");
+assert.strictEqual(encrypt("ZATTACKZ", 4), "DEXXEGOD");
+assert.strictEqual(encrypt("attack", -4), "wppwyg");
+assert.strictEqual(encrypt("message", 98), "gymmuay");
+assert.strictEqual(encrypt("abc 123!", 0), "abc 123!");
 
+// Decryption
+assert.strictEqual(decrypt("Lipps Asvph!", 4), "Hello World!");
+assert.strictEqual(decrypt("DEXXEGOD", 4), "ZATTACKZ");
+assert.strictEqual(decrypt("wppwyg", -4), "attack");
+assert.strictEqual(decrypt("gymmuay", 98), "message");
+assert.strictEqual(decrypt(encrypt("attack", 4), 4), "attack");
 
-eye.test("Encryption", "node",
-	$ => $(encrypt("Hello World!", 4)).Equal("Lipps$[svph%")
-)
-eye.test("Decryption", "node",
-	$ => $(decrypt("Lipps$[svph%", 4)).Equal("Hello World!"),
-	$ => $(decrypt(encrypt("attack", 4), 4)).Equal("attack")
-)
+// Large shifts and round-trip
+assert.strictEqual(decrypt(encrypt("Hello, Caesar 2026!", 1_000_000), 1_000_000), "Hello, Caesar 2026!");
+
+console.log("All JS tests passed.");
