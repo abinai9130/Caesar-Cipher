@@ -12,11 +12,11 @@ The Caesar Cipher was named after Julius Caesar (100 B.C. – 44 B.C.), who used
 
 3. If we take all the images and put them in a list, we obtain n numbers corresponding to n characters of the initial text. The next step consists in finding the values of modulo 26 of each number. (**Modulo means remainder**)
 
-> Example : Modulo 4 of 19 is **3** because `19 = 4 * 4 + 3` In the other hand, modulo 26 of 26 is **0** because `26 = 26 * 1 + 0`
+   > Example : Modulo 4 of 19 is **3** because `19 = 4 * 4 + 3`. On the other hand, modulo 26 of 26 is **0** because `26 = 26 * 1 + 0`.
 
-1. Therefore, we obtain a new list with n element, each between 0 and 25 both included. All these numbers are converted in letters of the Latin Alphabet using the tables below.
+4. Therefore, we obtain a new list with n elements, each between 0 and 25 inclusive. All these numbers are converted into letters of the Latin alphabet using the table below.
 
-2. We finally create the final message by putting all the letters side by side.
+5. We finally create the final message by putting all the letters side by side.
 
 Steps 1 and 4 can be done with these tables :
 
@@ -26,9 +26,9 @@ Steps 1 and 4 can be done with these tables :
 
 ## Weaknesses
 
-- If an attacker knows that the message has been encrypted using Caesar Cipher, he can try all shifts (b values from 1 to 25) to decrypt the message. This is called the **bruteforce method**.
+- If an attacker knows that the message has been encrypted using Caesar Cipher, they can try all shifts (b values from 1 to 25) to decrypt the message. This is called the **bruteforce method**.
 
-- We can also use **frequency analysis** to decrypt the message as each letter is encrypted with the same algorithm and the most common letters in english are :
+- We can also use **frequency analysis** to decrypt the message as each letter is encrypted with the same algorithm and the most common letters in English are :
 
 ![](https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/English_letter_frequency_%28alphabetic%29.svg/340px-English_letter_frequency_%28alphabetic%29.svg.png)
 
@@ -40,7 +40,7 @@ Steps 1 and 4 can be done with these tables :
 - Shift used : 4 (f(x) = 1x + 4)
 - That means that **b = 4**
 
-Using the above tables, **ATTACK** can be written as : **25 0 19 19 0 2 10 25** Images of each number :
+Using the above table, **ZATTACKZ** can be written as : **25 0 19 19 0 2 10 25**. Images of each number :
 
 - f(25) = 29
 - f(0) = 4
@@ -58,7 +58,7 @@ Using the **modulo 26 method**, we obtain:
 - Mod(6,26) = 6
 - Mod(14,26) = 14
 
-The final message is **3 4 23 23 4 6 14 3** and using the tables again, we convert them in the encrypted message :
+The final message is **3 4 23 23 4 6 14 3** and using the table again, we convert them into the encrypted message :
 
 > **DEXXEGOD**
 
@@ -72,7 +72,7 @@ The final message is **3 4 23 23 4 6 14 3** and using the tables again, we conve
 - Shift used : 4 (f(x) = 1x - 4)
 - That means that **b = -4**
 
-Using the above tables, **DEXXEGOD** can be written as : **3 4 23 23 4 6 14 3** Images of each number :
+Using the above table, **DEXXEGOD** can be written as : **3 4 23 23 4 6 14 3**. Images of each number :
 
 - f(3) = -1
 - f(4) = 0
@@ -90,7 +90,7 @@ Using the **modulo 26 method**, we obtain :
 - Mod(2,26) = 2
 - Mod(10,26) = 10
 
-The final message is **25 0 19 19 0 2 10 25** and using the tables again, we convert them in the encrypted message :
+The final message is **25 0 19 19 0 2 10 25** and using the table again, we convert them into the decrypted message :
 
 > **ZATTACKZ**
 
@@ -102,9 +102,9 @@ This is called the bruteforce method.
 
 - Message to decrypt : **DEXXEGOD**
 
-Using the above tables, **DEXXEGOD** can be written as : **3 4 23 23 4 6 14 3**
+Using the above table, **DEXXEGOD** can be written as : **3 4 23 23 4 6 14 3**
 
-a is a number between 0 and 25\. (a = 0 would mean the message is already decrypted)
+a is a number between 0 and 25. (a = 0 would mean the message is already decrypted)
 
 Using the function f(x) = Mod(1x + a, 26) :
 
@@ -112,46 +112,48 @@ We can get all these results :
 
 a  | Decrypted text
 -- | --------------
-1  | fgzzgiqf
-2  | ghaahjrg
-3  | hibbiksh
-4  | ijccjlti
-5  | jkddkmuj
-6  | kleelnvk
-7  | lmffmowl
-8  | mnggnpxm
-9  | nohhoqyn
-10 | opiiprzo
-11 | pqjjqsap
-12 | qrkkrtbq
-13 | rsllsucr
-14 | stmmtvds
-15 | tunnuwet
-16 | uvoovxfu
-17 | vwppwygv
-18 | wxqqxzhw
-19 | xyrryaix
-20 | yzsszbjy
-21 | zattackz
-22 | abuubdla
-23 | bcvvcemb
-24 | cdwwdfnc
-25 | dexxegod
+1  | efyyfhpe
+2  | fgzzgiqf
+3  | ghaahjrg
+4  | hibbiksh
+5  | ijccjlti
+6  | jkddkmuj
+7  | kleelnvk
+8  | lmffmowl
+9  | mnggnpxm
+10 | nohhoqyn
+11 | opiiprzo
+12 | pqjjqsap
+13 | qrkkrtbq
+14 | rsllsucr
+15 | stmmtvds
+16 | tunnuwet
+17 | uvoovxfu
+18 | vwppwygv
+19 | wxqqxzhw
+20 | xyrryaix
+21 | yzsszbjy
+22 | zattackz
+23 | abuubdla
+24 | bcvvcemb
+25 | cdwwdfnc
 
-The only text that makes sense is zattackz so we can deduce that the key is 21 (25 - b = 21).
+The only text that makes sense is `zattackz` so we can deduce that the inverse shift is `22` (`26 - b = 26 - 4 = 22`).
 
-**DEXXEGOD** is decrypted with the function **f(x) = 1x - 4** or **f(x) = 1x + 21** and becomes **ZATTACKZ**.
+**DEXXEGOD** is decrypted with the function **f(x) = 1x - 4** or **f(x) = 1x + 22** and becomes **ZATTACKZ**.
 
 # Implementations
 
-Language   | Encrypt                             | Decrypt
----------- | ----------------------------------- | ----------------------------
-C          | [caesar.c](c/caesar.c)              | _Coming Soon_
-C#         | [Caesar.cs](c#/CaesarLib/Caesar.cs) | _Coming Soon_
-C++        | [main.cpp](cpp/main.cpp)            | [main.cpp](cpp/main.cpp)
-JavaScript | [encrypt.js](js/encrypt.js)         | [decrypt.js](js/decrypt.js)
-Python     | [encrypt.py](py/encrypt.py)         | [decrypt.py](py/decrypt.py)
-Swift      | [lib.swift](swift/lib.swift)        | [lib.swift](swift/lib.swift)
+All implementations use a consistent **mod-26 Latin alphabet** shift, preserve letter case, leave spaces/punctuation/digits untouched, and accept any integer shift (including negative values and values larger than 26).
+
+Language   | Encrypt                                     | Decrypt                                     | Notes
+---------- | ------------------------------------------- | ------------------------------------------- | -----
+C#         | [Caesar.cs](CaesarLib/Caesar.cs)            | [Caesar.cs](CaesarLib/Caesar.cs)            | Includes xUnit tests in [CaesarLib.Tests](CaesarLib.Tests/CaesarTest.cs)
+C++        | [message.cpp](cpp/message.cpp)              | [message.cpp](cpp/message.cpp)              | Driver in [main.cpp](cpp/main.cpp)
+Java       | [CaesarCipher.java](java/CaesarCipher.java) | [CaesarCipher.java](java/CaesarCipher.java) | Includes alternating two-key mode
+JavaScript | [encrypt.js](js/encrypt.js)                 | [decrypt.js](js/decrypt.js)                 | Combined module in [lib.js](js/lib.js); run `npm test`
+Python     | [encrypt.py](py/encrypt.py)                 | [decrypt.py](py/decrypt.py)                 | Brute force helper in [bruteforce.py](py/bruteforce.py)
+Swift      | [lib.swift](swift/lib.swift)                | [lib.swift](swift/lib.swift)                | Tests in [test.swift](test.swift)
 
 ## Package Managers
 

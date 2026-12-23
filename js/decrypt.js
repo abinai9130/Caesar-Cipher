@@ -1,13 +1,8 @@
-// Import the Caesar Cipher package
-const CaesarCipher = require('@cryptoolsorg/caesarcipher');
+const encrypt = require("./encrypt");
 
-// Message to decrypt
-const encryptedMessage = "0 1 8 ";
+function decrypt(text, shift) {
+	const normalized = ((shift % 26) + 26) % 26;
+	return encrypt(text, (26 - normalized) % 26);
+}
 
-// Shift (key)
-const shift = 4;
-
-// Decrypt the message
-const decryptedMessage = CaesarCipher.decrypt(encryptedMessage, shift);
-
-console.log("Decrypted Message:", decryptedMessage);
+module.exports = decrypt;
