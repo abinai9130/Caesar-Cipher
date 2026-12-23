@@ -2,6 +2,7 @@ name: CI
 
 on:
   push:
+    branches: [main]
   pull_request:
 
 jobs:
@@ -23,7 +24,7 @@ jobs:
       - name: Set up .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "6.0.x"
+          dotnet-version: "8.0.x"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -34,31 +35,33 @@ jobs:
       - name: Run JavaScript tests
         run: npm test
 
-      - name: Run Python checks
-        run: |
-          python3 -c '
-          import sys
-          sys.path.insert(0, "py")
-          from encrypt import encrypt
-          from decrypt import decrypt
-          from bruteforce import bruteforce
-          assert encrypt("Hello World!", 4) == "Lipps Asvph!"
-          assert decrypt("Lipps Asvph!", 4) == "Hello World!"
-          assert encrypt("message", 98) == "gymmuay"
-          assert decrypt("gymmuay", 98) == "message"
-          assert encrypt("attack", -4) == "wppwyg"
-          assert decrypt("wppwyg", -4) == "attack"
-          assert bruteforce("gymmuay", print_results=False)[20] == "message"
-          print("All Python checks passed.")
-          '
+      - name: Run Python tests
+        run: python3 -m unittest py/test_caesar.py -v
 
-      - name: Build and run C++
+      - name: Build and test C++
         run: |
           g++ -Wall -Wextra -std=c++17 cpp/main.cpp cpp/message.cpp -o /tmp/caesar_cpp
           /tmp/caesar_cpp
+          g++ -Wall -Wextra -std=c++17 cpp/test_caesar.cpp cpp/message.cpp -o /tmp/caesar_cpp_test
+          /tmp/caesar_cpp_test
 
-      - name: Compile Java
-        run: javac -d /tmp/java_classes java/CaesarCipher.java java/edu/duke/*.java java/resources/*.java
+      - name: Compile and test Java
+        run: |
+          javac -d /tmp/java_classes java/CaesarCipher.java java/CaesarCipherTest.java
+          java -cp /tmp/java_classes CaesarCipherTest
 
       - name: Run C# tests
         run: dotnet test CaesarSolution.sln
+
+  swift:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Swift
+        uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
+
+      - name: Run Swift tests
+        run: cat swift/lib.swift test.swift | swift -

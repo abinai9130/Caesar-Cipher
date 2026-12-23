@@ -60,4 +60,13 @@ public class CaesarTest
         Caesar.Decrypt(Caesar.Encrypt(input, int.MaxValue), int.MaxValue).Should().Be(input);
         Caesar.Decrypt(Caesar.Encrypt(input, int.MinValue), int.MinValue).Should().Be(input);
     }
+
+    [Fact]
+    public void Throws_ArgumentNullException_For_Null_Input()
+    {
+        Action encryptNull = () => Caesar.Encrypt(null!, 4);
+        Action decryptNull = () => Caesar.Decrypt(null!, 4);
+        encryptNull.Should().Throw<ArgumentNullException>();
+        decryptNull.Should().Throw<ArgumentNullException>();
+    }
 }

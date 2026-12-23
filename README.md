@@ -148,17 +148,35 @@ All implementations use a consistent **mod-26 Latin alphabet** shift, preserve l
 
 Language   | Encrypt                                     | Decrypt                                     | Notes
 ---------- | ------------------------------------------- | ------------------------------------------- | -----
-C#         | [Caesar.cs](CaesarLib/Caesar.cs)            | [Caesar.cs](CaesarLib/Caesar.cs)            | Includes xUnit tests in [CaesarLib.Tests](CaesarLib.Tests/CaesarTest.cs)
-C++        | [message.cpp](cpp/message.cpp)              | [message.cpp](cpp/message.cpp)              | Driver in [main.cpp](cpp/main.cpp)
-Java       | [CaesarCipher.java](java/CaesarCipher.java) | [CaesarCipher.java](java/CaesarCipher.java) | Includes alternating two-key mode
-JavaScript | [encrypt.js](js/encrypt.js)                 | [decrypt.js](js/decrypt.js)                 | Combined module in [lib.js](js/lib.js); run `npm test`
-Python     | [encrypt.py](py/encrypt.py)                 | [decrypt.py](py/decrypt.py)                 | Brute force helper in [bruteforce.py](py/bruteforce.py)
+C#         | [Caesar.cs](CaesarLib/Caesar.cs)            | [Caesar.cs](CaesarLib/Caesar.cs)            | Targets .NET 8; xUnit tests in [CaesarLib.Tests](CaesarLib.Tests/CaesarTest.cs)
+C++        | [message.cpp](cpp/message.cpp)              | [message.cpp](cpp/message.cpp)              | Driver in [main.cpp](cpp/main.cpp); tests in [test_caesar.cpp](cpp/test_caesar.cpp)
+Java       | [CaesarCipher.java](java/CaesarCipher.java) | [CaesarCipher.java](java/CaesarCipher.java) | Alternating two-key mode; tests in [CaesarCipherTest.java](java/CaesarCipherTest.java)
+JavaScript | [encrypt.js](js/encrypt.js)                 | [decrypt.js](js/decrypt.js)                 | Combined module in [lib.js](js/lib.js); tests in [test.js](test.js)
+Python     | [encrypt.py](py/encrypt.py)                 | [decrypt.py](py/decrypt.py)                 | Brute force in [bruteforce.py](py/bruteforce.py); tests in [test_caesar.py](py/test_caesar.py)
 Swift      | [lib.swift](swift/lib.swift)                | [lib.swift](swift/lib.swift)                | Tests in [test.swift](test.swift)
 
-## Package Managers
-
-### NPM (for JS):
+## How to Run & Test
 
 ```bash
-npm i @cryptoolsorg/caesarcipher
+# JavaScript
+npm test
+
+# Python
+python3 -m unittest py/test_caesar.py -v
+
+# C++
+g++ -Wall -Wextra -std=c++17 cpp/test_caesar.cpp cpp/message.cpp -o /tmp/caesar_cpp_test && /tmp/caesar_cpp_test
+
+# Java
+javac -d /tmp/java_classes java/CaesarCipher.java java/CaesarCipherTest.java && java -cp /tmp/java_classes CaesarCipherTest
+
+# C# (.NET 8+)
+dotnet test CaesarSolution.sln
+
+# Swift
+cat swift/lib.swift test.swift | swift -
 ```
+
+## License
+
+MIT License — originally created by CryptoTools (see [LICENSE](LICENSE)).

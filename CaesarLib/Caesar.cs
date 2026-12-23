@@ -16,11 +16,13 @@ namespace CaesarLib
         /// <returns>encrypted string</returns>
         static public string Encrypt(string text, int shift)
         {
+            ArgumentNullException.ThrowIfNull(text);
             return ShiftText(text, NormalizeShift(shift));
         }
 
         static public string Decrypt(string encryptedString, int shift)
         {
+            ArgumentNullException.ThrowIfNull(encryptedString);
             int inverseShift = (_letters.Length - NormalizeShift(shift)) % _letters.Length;
             return ShiftText(encryptedString, inverseShift);
         }

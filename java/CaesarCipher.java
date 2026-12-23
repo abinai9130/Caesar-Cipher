@@ -1,5 +1,8 @@
-import resources.*;
-import java.util.*;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Objects;
+import java.util.Scanner;
 
 public class CaesarCipher {
     private static final String ALPHABET = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -19,6 +22,7 @@ public class CaesarCipher {
     }
 
     public static String encrypt(String input, int key) {
+        Objects.requireNonNull(input, "input must not be null");
         int normalizedKey = normalizeKey(key);
         String shiftedAlphabet = ALPHABET.substring(normalizedKey) + ALPHABET.substring(0, normalizedKey);
         StringBuilder encrypted = new StringBuilder(input.length());
@@ -30,11 +34,13 @@ public class CaesarCipher {
     }
 
     public static String decrypt(String input, int key) {
+        Objects.requireNonNull(input, "input must not be null");
         int inverseKey = (26 - normalizeKey(key)) % 26;
         return encrypt(input, inverseKey);
     }
 
     public static String encryptTwoKeys(String input, int key1, int key2) {
+        Objects.requireNonNull(input, "input must not be null");
         int k1 = normalizeKey(key1);
         int k2 = normalizeKey(key2);
         String shiftedAlphabet1 = ALPHABET.substring(k1) + ALPHABET.substring(0, k1);
@@ -49,13 +55,13 @@ public class CaesarCipher {
     }
 
     public static String decryptTwoKeys(String input, int key1, int key2) {
+        Objects.requireNonNull(input, "input must not be null");
         int inverseKey1 = (26 - normalizeKey(key1)) % 26;
         int inverseKey2 = (26 - normalizeKey(key2)) % 26;
         return encryptTwoKeys(input, inverseKey1, inverseKey2);
     }
 
-    public static void main(String[] args) {
-        // Get the keys from the user
+    public static void main(String[] args) throws IOException {
         Scanner sc = new Scanner(System.in);
         System.out.println("Enter a key: ");
         int key1 = sc.nextInt();
@@ -64,8 +70,7 @@ public class CaesarCipher {
 
         String message;
         if (args.length > 0) {
-            FileResource fr = new FileResource(args[0]);
-            message = fr.asString();
+            message = Files.readString(Path.of(args[0]));
         } else {
             sc.nextLine(); // consume trailing newline
             System.out.println("Enter a message (or pass a file path as the first argument): ");
@@ -73,19 +78,15 @@ public class CaesarCipher {
         }
         sc.close();
 
-        // Encrypt the message
         String encrypted = encrypt(message, key1);
         System.out.println(encrypted);
 
-        // Decrypt the message
         String decrypted = decrypt(encrypted, key1);
         System.out.println(decrypted);
 
-        // Encrypt the message with two keys
         String encryptedTwoKeys = encryptTwoKeys(message, key1, key2);
         System.out.println(encryptedTwoKeys);
 
-        // Decrypt the message with two keys
         String decryptedTwoKeys = decryptTwoKeys(encryptedTwoKeys, key1, key2);
         System.out.println(decryptedTwoKeys);
     }
