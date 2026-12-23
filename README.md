@@ -151,9 +151,29 @@ Language   | Encrypt                                     | Decrypt              
 C#         | [Caesar.cs](CaesarLib/Caesar.cs)            | [Caesar.cs](CaesarLib/Caesar.cs)            | Targets .NET 8; xUnit tests in [CaesarLib.Tests](CaesarLib.Tests/CaesarTest.cs)
 C++        | [message.cpp](cpp/message.cpp)              | [message.cpp](cpp/message.cpp)              | Driver in [main.cpp](cpp/main.cpp); tests in [test_caesar.cpp](cpp/test_caesar.cpp)
 Java       | [CaesarCipher.java](java/CaesarCipher.java) | [CaesarCipher.java](java/CaesarCipher.java) | Alternating two-key mode; tests in [CaesarCipherTest.java](java/CaesarCipherTest.java)
-JavaScript | [encrypt.js](js/encrypt.js)                 | [decrypt.js](js/decrypt.js)                 | Combined module in [lib.js](js/lib.js); tests in [test.js](test.js)
-Python     | [encrypt.py](py/encrypt.py)                 | [decrypt.py](py/decrypt.py)                 | Brute force in [bruteforce.py](py/bruteforce.py); tests in [test_caesar.py](py/test_caesar.py)
+JavaScript | [encrypt.js](js/encrypt.js)                 | [decrypt.js](js/decrypt.js)                 | [bruteforce.js](js/bruteforce.js), [crack.js](js/crack.js); combined in [lib.js](js/lib.js)
+Python     | [encrypt.py](py/encrypt.py)                 | [decrypt.py](py/decrypt.py)                 | [bruteforce.py](py/bruteforce.py), [crack.py](py/crack.py); tests in [test_caesar.py](py/test_caesar.py)
 Swift      | [lib.swift](swift/lib.swift)                | [lib.swift](swift/lib.swift)                | Tests in [test.swift](test.swift)
+
+## Auto-Cracking with Frequency Analysis (χ² Test)
+
+Instead of manually reading all 26 brute-force outputs, [py/crack.py](py/crack.py) and [js/crack.js](js/crack.js) score each candidate automatically against typical English letter frequencies using the **chi-squared (χ²) statistic**:
+
+$$\chi^2 = \sum_{i=0}^{25} \frac{(O_i - E_i)^2}{E_i}$$
+
+- `O_i` is the **observed** count of letter `i` (`a`–`z`) in a candidate decryption.
+- `E_i` is the **expected** count if the text were normal English (`total_letters * english_freq_i / 100`).
+- **Lower χ² = closer match to English**, so sorting all 26 shifts ascending puts the most likely decryption first.
+
+> **Caveat:** Short texts (under ~20–30 letters) can have unusual letter distributions (for example, `ZATTACKZ` has no `E` or `O` and contains two `Z`s), so always inspect the top 3 ranked candidates on short messages.
+
+```bash
+# Python
+python3 py/crack.py "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu."
+
+# JavaScript
+node js/crack.js "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu."
+```
 
 ## How to Run & Test
 
