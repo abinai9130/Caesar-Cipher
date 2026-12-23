@@ -5,6 +5,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bruteforce import bruteforce
+from crack import chi_squared_score, crack, rank_candidates
 from decrypt import decrypt
 from encrypt import encrypt
 
@@ -37,6 +38,29 @@ class TestCaesarCipher(unittest.TestCase):
 
         results_upper = bruteforce("DEXXEGOD", print_results=False)
         self.assertEqual(results_upper[4], "ZATTACKZ")
+
+    def test_chi_squared_scores_english_lower_than_shifted_text(self):
+        plaintext = (
+            "The Caesar cipher is a substitution cipher where each letter "
+            "is replaced by a letter some fixed number of positions down the alphabet."
+        )
+        ciphertext = encrypt(plaintext, 7)
+        self.assertLess(chi_squared_score(plaintext), chi_squared_score(ciphertext))
+        self.assertEqual(chi_squared_score("12345 !!!"), float("inf"))
+
+    def test_crack_recovers_english_shift_and_preserves_case(self):
+        plaintext = (
+            "We hold these truths to be self-evident, that all people are created equal, "
+            "and frequency analysis breaks Caesar ciphers effortlessly."
+        )
+        ciphertext = encrypt(plaintext, 13)
+        result = crack(ciphertext)
+        self.assertEqual(result["shift"], 13)
+        self.assertEqual(result["plaintext"], plaintext)
+
+        ranked = rank_candidates(ciphertext)
+        self.assertEqual(len(ranked), 26)
+        self.assertLessEqual(ranked[0]["score"], ranked[1]["score"])
 
 
 if __name__ == "__main__":
