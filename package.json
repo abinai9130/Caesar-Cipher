@@ -8,7 +8,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/CrypTools/CaesarCipher.git"
+    "url": "git+https://github.com/abinai9130/Caesar-Cipher.git"
   },
   "keywords": [
     "cryptools",
@@ -16,10 +16,10 @@
     "caesarcipher",
     "cryptography"
   ],
-  "author": "CrypTools",
+  "author": "CrypTools / abinai9130",
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/CrypTools/CaesarCipher/issues"
+    "url": "https://github.com/abinai9130/Caesar-Cipher/issues"
   },
-  "homepage": "https://github.com/CrypTools/CaesarCipher#readme"
+  "homepage": "https://github.com/abinai9130/Caesar-Cipher#readme"
 }
