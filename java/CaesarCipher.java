@@ -61,6 +61,64 @@ public class CaesarCipher {
         return encryptTwoKeys(input, inverseKey1, inverseKey2);
     }
 
+    private static final double[] ENGLISH_FREQ = {
+        8.167, 1.492, 2.782, 4.253, 12.702, 2.228, 2.015, 6.094, 6.966,
+        0.153, 0.772, 4.025, 2.406, 6.749, 7.507, 1.929, 0.095, 5.987,
+        6.327, 9.056, 2.758, 0.978, 2.360, 0.150, 1.974, 0.074
+    };
+
+    public record CrackResult(int shift, String plaintext, double score) {}
+
+    public static String[] bruteForce(String ciphertext) {
+        Objects.requireNonNull(ciphertext, "ciphertext must not be null");
+        String[] candidates = new String[26];
+        for (int shift = 0; shift < 26; shift++) {
+            candidates[shift] = decrypt(ciphertext, shift);
+        }
+        return candidates;
+    }
+
+    public static double chiSquaredScore(String text) {
+        Objects.requireNonNull(text, "text must not be null");
+        int[] counts = new int[26];
+        int total = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (ch >= 'a' && ch <= 'z') {
+                counts[ch - 'a']++;
+                total++;
+            } else if (ch >= 'A' && ch <= 'Z') {
+                counts[ch - 'A']++;
+                total++;
+            }
+        }
+        if (total == 0) {
+            return Double.POSITIVE_INFINITY;
+        }
+        double score = 0.0;
+        for (int i = 0; i < 26; i++) {
+            double expected = total * (ENGLISH_FREQ[i] / 100.0);
+            double diff = counts[i] - expected;
+            score += (diff * diff) / expected;
+        }
+        return score;
+    }
+
+    public static CrackResult crack(String ciphertext) {
+        Objects.requireNonNull(ciphertext, "ciphertext must not be null");
+        String[] candidates = bruteForce(ciphertext);
+        int bestShift = 0;
+        double bestScore = chiSquaredScore(candidates[0]);
+        for (int shift = 1; shift < 26; shift++) {
+            double score = chiSquaredScore(candidates[shift]);
+            if (score < bestScore) {
+                bestScore = score;
+                bestShift = shift;
+            }
+        }
+        return new CrackResult(bestShift, candidates[bestShift], bestScore);
+    }
+
     public static void main(String[] args) throws IOException {
         Scanner sc = new Scanner(System.in);
         System.out.println("Enter a key: ");

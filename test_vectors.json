@@ -1,0 +1,18 @@
+{
+  "cipher_cases": [
+    { "name": "mixed_case_and_punctuation", "plaintext": "Hello World! 123", "shift": 4, "ciphertext": "Lipps Asvph! 123" },
+    { "name": "wrap_around_uppercase", "plaintext": "ZATTACKZ", "shift": 4, "ciphertext": "DEXXEGOD" },
+    { "name": "negative_shift", "plaintext": "attack", "shift": -4, "ciphertext": "wppwyg" },
+    { "name": "shift_greater_than_26", "plaintext": "message", "shift": 98, "ciphertext": "gymmuay" },
+    { "name": "zero_shift", "plaintext": "abc XYZ 123!", "shift": 0, "ciphertext": "abc XYZ 123!" },
+    { "name": "empty_string", "plaintext": "", "shift": 7, "ciphertext": "" }
+  ],
+  "crack_cases": [
+    {
+      "name": "english_sentence_shift_3",
+      "shift": 3,
+      "plaintext": "This is a secret message through Caesar cipher. Don't forget to compare the observed letter frequencies against typical English to watch the chi-squared score drop!",
+      "ciphertext": "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu. Grq'w irujhw wr frpsduh wkh revhuyhg ohwwhu iuhtxhqflhv djdlqvw wbslfdo Hqjolvk wr zdwfk wkh fkl-vtxduhg vfruh gurs!"
+    }
+  ]
+}

@@ -43,6 +43,27 @@ public class CaesarCipherTest {
         assertThrowsNull(() -> CaesarCipher.decrypt(null, 4), "decrypt null");
         assertThrowsNull(() -> CaesarCipher.encryptTwoKeys(null, 4, 17), "encryptTwoKeys null");
         assertThrowsNull(() -> CaesarCipher.decryptTwoKeys(null, 4, 17), "decryptTwoKeys null");
+        assertThrowsNull(() -> CaesarCipher.bruteForce(null), "bruteForce null");
+        assertThrowsNull(() -> CaesarCipher.crack(null), "crack null");
+
+        String[] candidates = CaesarCipher.bruteForce("gymmuay");
+        if (candidates.length != 26) {
+            throw new AssertionError("Expected 26 bruteForce candidates");
+        }
+        assertEquals(candidates[0], "gymmuay", "bruteForce shift 0");
+        assertEquals(candidates[20], "message", "bruteForce shift 20");
+        if (!Double.isInfinite(CaesarCipher.chiSquaredScore("12345 !!!"))) {
+            throw new AssertionError("Expected Infinity for non-letter text");
+        }
+
+        String sample = "This is a secret message through Caesar cipher. Don't forget to compare "
+            + "the observed letter frequencies against typical English to watch the chi-squared score drop!";
+        String shifted = CaesarCipher.encrypt(sample, 3);
+        CaesarCipher.CrackResult cracked = CaesarCipher.crack(shifted);
+        if (cracked.shift() != 3) {
+            throw new AssertionError("Expected crack shift 3, got " + cracked.shift());
+        }
+        assertEquals(cracked.plaintext(), sample, "crack plaintext");
 
         System.out.println("All Java tests passed.");
     }

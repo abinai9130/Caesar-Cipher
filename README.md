@@ -30,7 +30,7 @@ Steps 1 and 4 can be done with these tables :
 
 - We can also use **frequency analysis** to decrypt the message as each letter is encrypted with the same algorithm and the most common letters in English are :
 
-![](https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/English_letter_frequency_%28alphabetic%29.svg/340px-English_letter_frequency_%28alphabetic%29.svg.png)
+![English letter frequency distribution](docs/english-letter-frequency.svg)
 
 ## Example
 
@@ -144,16 +144,16 @@ The only text that makes sense is `zattackz` so we can deduce that the inverse s
 
 # Implementations
 
-All implementations use a consistent **mod-26 Latin alphabet** shift, preserve letter case, leave spaces/punctuation/digits untouched, and accept any integer shift (including negative values and values larger than 26).
+All implementations use a consistent **mod-26 Latin alphabet** shift, preserve letter case, leave spaces/punctuation/digits untouched, accept any integer shift (including negative values and values larger than 26), and include **brute-force + χ² auto-cracking**. Canonical cases live in [test_vectors.json](test_vectors.json).
 
 Language   | Encrypt                                     | Decrypt                                     | Notes
 ---------- | ------------------------------------------- | ------------------------------------------- | -----
-C#         | [Caesar.cs](CaesarLib/Caesar.cs)            | [Caesar.cs](CaesarLib/Caesar.cs)            | Targets .NET 8; xUnit tests in [CaesarLib.Tests](CaesarLib.Tests/CaesarTest.cs)
-C++        | [message.cpp](cpp/message.cpp)              | [message.cpp](cpp/message.cpp)              | Driver in [main.cpp](cpp/main.cpp); tests in [test_caesar.cpp](cpp/test_caesar.cpp)
-Java       | [CaesarCipher.java](java/CaesarCipher.java) | [CaesarCipher.java](java/CaesarCipher.java) | Alternating two-key mode; tests in [CaesarCipherTest.java](java/CaesarCipherTest.java)
+C#         | [Caesar.cs](CaesarLib/Caesar.cs)            | [Caesar.cs](CaesarLib/Caesar.cs)            | Targets .NET 8; `BruteForce`, `Crack`; xUnit tests in [CaesarLib.Tests](CaesarLib.Tests/CaesarTest.cs)
+C++        | [message.cpp](cpp/message.cpp)              | [message.cpp](cpp/message.cpp)              | `decrypt()` returns `std::string`; `bruteForce`, `crack`; tests in [test_caesar.cpp](cpp/test_caesar.cpp)
+Java       | [CaesarCipher.java](java/CaesarCipher.java) | [CaesarCipher.java](java/CaesarCipher.java) | Alternating two-key mode; `bruteForce`, `crack`; tests in [CaesarCipherTest.java](java/CaesarCipherTest.java)
 JavaScript | [encrypt.js](js/encrypt.js)                 | [decrypt.js](js/decrypt.js)                 | [bruteforce.js](js/bruteforce.js), [crack.js](js/crack.js); combined in [lib.js](js/lib.js)
-Python     | [encrypt.py](py/encrypt.py)                 | [decrypt.py](py/decrypt.py)                 | [bruteforce.py](py/bruteforce.py), [crack.py](py/crack.py); tests in [test_caesar.py](py/test_caesar.py)
-Swift      | [lib.swift](swift/lib.swift)                | [lib.swift](swift/lib.swift)                | Tests in [test.swift](test.swift)
+Python     | [encrypt.py](py/encrypt.py)                 | [decrypt.py](py/decrypt.py)                 | [bruteforce.py](py/bruteforce.py), [crack.py](py/crack.py), [vigenere.py](py/vigenere.py), [affine.py](py/affine.py)
+Swift      | [lib.swift](swift/lib.swift)                | [lib.swift](swift/lib.swift)                | `bruteForce()`, `crack()`; tests in [test.swift](test.swift)
 
 ## Auto-Cracking with Frequency Analysis (χ² Test)
 

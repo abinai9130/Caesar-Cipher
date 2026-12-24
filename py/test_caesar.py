@@ -1,7 +1,9 @@
+import json
 import sys
 import unittest
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from bruteforce import bruteforce
@@ -11,6 +13,18 @@ from encrypt import encrypt
 
 
 class TestCaesarCipher(unittest.TestCase):
+    def test_shared_vectors(self):
+        vectors = json.loads((ROOT / "test_vectors.json").read_text(encoding="utf-8"))
+        for case in vectors["cipher_cases"]:
+            with self.subTest(case=case["name"]):
+                self.assertEqual(encrypt(case["plaintext"], case["shift"]), case["ciphertext"])
+                self.assertEqual(decrypt(case["ciphertext"], case["shift"]), case["plaintext"])
+        for case in vectors["crack_cases"]:
+            with self.subTest(case=case["name"]):
+                result = crack(case["ciphertext"])
+                self.assertEqual(result["shift"], case["shift"])
+                self.assertEqual(result["plaintext"], case["plaintext"])
+
     def test_encrypt_and_decrypt_preserve_case_and_non_letters(self):
         self.assertEqual(encrypt("Hello World! 123", 4), "Lipps Asvph! 123")
         self.assertEqual(decrypt("Lipps Asvph! 123", 4), "Hello World! 123")

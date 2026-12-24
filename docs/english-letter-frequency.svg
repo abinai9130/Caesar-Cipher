@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300" role="img" aria-label="English letter frequency distribution">
+  <rect width="100%" height="100%" rx="8" fill="#ffffff" stroke="#e5e7eb"/>
+  <text x="46" y="26" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="700" fill="#1c1917">English Letter Frequencies (%)</text>
+  <line x1="46" y1="258.0" x2="760" y2="258.0" stroke="#eceae6" stroke-width="1"/>
+  <text x="38" y="262.0" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#645e56">0%</text>
+  <line x1="46" y1="196.3" x2="760" y2="196.3" stroke="#eceae6" stroke-width="1"/>
+  <text x="38" y="200.3" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#645e56">4%</text>
+  <line x1="46" y1="134.6" x2="760" y2="134.6" stroke="#eceae6" stroke-width="1"/>
+  <text x="38" y="138.6" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#645e56">8%</text>
+  <line x1="46" y1="72.9" x2="760" y2="72.9" stroke="#eceae6" stroke-width="1"/>
+  <text x="38" y="76.9" text-anchor="end" font-family="ui-monospace, monospace" font-size="11" fill="#645e56">12%</text>
+  <rect x="50.4" y="132.0" width="18.7" height="126.0" rx="2" fill="#c2410c"><title>A: 8.167%</title></rect>
+  <text x="59.7" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">A</text>
+  <rect x="77.9" y="235.0" width="18.7" height="23.0" rx="2" fill="#0f766e"><title>B: 1.492%</title></rect>
+  <text x="87.2" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">B</text>
+  <rect x="105.3" y="215.1" width="18.7" height="42.9" rx="2" fill="#0f766e"><title>C: 2.782%</title></rect>
+  <text x="114.7" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">C</text>
+  <rect x="132.8" y="192.4" width="18.7" height="65.6" rx="2" fill="#0f766e"><title>D: 4.253%</title></rect>
+  <text x="142.1" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">D</text>
+  <rect x="160.2" y="62.0" width="18.7" height="196.0" rx="2" fill="#c2410c"><title>E: 12.702%</title></rect>
+  <text x="169.6" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">E</text>
+  <rect x="187.7" y="223.6" width="18.7" height="34.4" rx="2" fill="#0f766e"><title>F: 2.228%</title></rect>
+  <text x="197.0" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">F</text>
+  <rect x="215.2" y="226.9" width="18.7" height="31.1" rx="2" fill="#0f766e"><title>G: 2.015%</title></rect>
+  <text x="224.5" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">G</text>
+  <rect x="242.6" y="164.0" width="18.7" height="94.0" rx="2" fill="#0f766e"><title>H: 6.094%</title></rect>
+  <text x="252.0" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">H</text>
+  <rect x="270.1" y="150.5" width="18.7" height="107.5" rx="2" fill="#0f766e"><title>I: 6.966%</title></rect>
+  <text x="279.4" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">I</text>
+  <rect x="297.5" y="255.6" width="18.7" height="2.4" rx="2" fill="#0f766e"><title>J: 0.153%</title></rect>
+  <text x="306.9" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">J</text>
+  <rect x="325.0" y="246.1" width="18.7" height="11.9" rx="2" fill="#0f766e"><title>K: 0.772%</title></rect>
+  <text x="334.3" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">K</text>
+  <rect x="352.5" y="195.9" width="18.7" height="62.1" rx="2" fill="#0f766e"><title>L: 4.025%</title></rect>
+  <text x="361.8" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">L</text>
+  <rect x="379.9" y="220.9" width="18.7" height="37.1" rx="2" fill="#0f766e"><title>M: 2.406%</title></rect>
+  <text x="389.3" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">M</text>
+  <rect x="407.4" y="153.9" width="18.7" height="104.1" rx="2" fill="#0f766e"><title>N: 6.749%</title></rect>
+  <text x="416.7" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">N</text>
+  <rect x="434.9" y="142.2" width="18.7" height="115.8" rx="2" fill="#0f766e"><title>O: 7.507%</title></rect>
+  <text x="444.2" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">O</text>
+  <rect x="462.3" y="228.2" width="18.7" height="29.8" rx="2" fill="#0f766e"><title>P: 1.929%</title></rect>
+  <text x="471.7" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">P</text>
+  <rect x="489.8" y="256.5" width="18.7" height="1.5" rx="2" fill="#0f766e"><title>Q: 0.095%</title></rect>
+  <text x="499.1" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">Q</text>
+  <rect x="517.2" y="165.6" width="18.7" height="92.4" rx="2" fill="#0f766e"><title>R: 5.987%</title></rect>
+  <text x="526.6" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">R</text>
+  <rect x="544.7" y="160.4" width="18.7" height="97.6" rx="2" fill="#0f766e"><title>S: 6.327%</title></rect>
+  <text x="554.0" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">S</text>
+  <rect x="572.2" y="118.3" width="18.7" height="139.7" rx="2" fill="#c2410c"><title>T: 9.056%</title></rect>
+  <text x="581.5" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">T</text>
+  <rect x="599.6" y="215.4" width="18.7" height="42.6" rx="2" fill="#0f766e"><title>U: 2.758%</title></rect>
+  <text x="609.0" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">U</text>
+  <rect x="627.1" y="242.9" width="18.7" height="15.1" rx="2" fill="#0f766e"><title>V: 0.978%</title></rect>
+  <text x="636.4" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">V</text>
+  <rect x="654.5" y="221.6" width="18.7" height="36.4" rx="2" fill="#0f766e"><title>W: 2.360%</title></rect>
+  <text x="663.9" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">W</text>
+  <rect x="682.0" y="255.7" width="18.7" height="2.3" rx="2" fill="#0f766e"><title>X: 0.150%</title></rect>
+  <text x="691.3" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">X</text>
+  <rect x="709.5" y="227.5" width="18.7" height="30.5" rx="2" fill="#0f766e"><title>Y: 1.974%</title></rect>
+  <text x="718.8" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">Y</text>
+  <rect x="736.9" y="256.9" width="18.7" height="1.1" rx="2" fill="#0f766e"><title>Z: 0.074%</title></rect>
+  <text x="746.3" y="276" text-anchor="middle" font-family="ui-monospace, monospace" font-size="11" fill="#1c1917">Z</text>
+  <line x1="46" y1="258" x2="760" y2="258" stroke="#a8a29e" stroke-width="1"/>
+</svg>
