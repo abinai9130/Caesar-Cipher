@@ -175,14 +175,42 @@ python3 py/crack.py "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu."
 node js/crack.js "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu."
 ```
 
+## Interactive Visualizer
+
+Open [web/index.html](web/index.html) directly in any browser (zero external dependencies, works offline) to:
+
+- Slide through all 26 shifts with live decryption output and keyboard arrows (`←` / `→`).
+- Compare output letter frequencies side-by-side with typical English (`A`–`Z`) and inspect each letter's χ² contribution on hover.
+- View the χ² curve across all 26 shifts, click any bar to jump, or press **Auto-Crack (min χ²)**.
+
+## Vigenère Cipher & Auto-Cracker (IoC + χ²)
+
+[py/vigenere.py](py/vigenere.py) extends the Caesar cracker to polyalphabetic **Vigenère ciphers** in two stages:
+
+1. **Estimate key length `k`** with the **Index of Coincidence (IoC)**:
+
+   $$\text{IoC} = \frac{\sum_{i=0}^{25} n_i(n_i - 1)}{N(N - 1)}$$
+
+   English averages **~0.0667** while uniform random letters average **~0.0385**. Splitting the ciphertext into `k` columns makes the true key length (and its multiples) spike toward English IoC.
+2. **Crack each column as a Caesar cipher** by reusing `crack()` from [py/crack.py](py/crack.py), with a small complexity penalty (`chi^2 + 8 * k`) so longer multiples don't overfit short columns.
+
+```bash
+# Encrypt / decrypt
+python3 py/vigenere.py encrypt "Attack at dawn!" "LEMON"
+python3 py/vigenere.py decrypt "Lxfopv ef rnhr!" "LEMON"
+
+# Auto-crack (estimates key length via IoC, or pass an explicit length)
+python3 py/vigenere.py crack "<ciphertext>"
+```
+
 ## How to Run & Test
 
 ```bash
 # JavaScript
 npm test
 
-# Python
-python3 -m unittest py/test_caesar.py -v
+# Python (Caesar + Vigenère)
+python3 -m unittest py/test_caesar.py py/test_vigenere.py -v
 
 # C++
 g++ -Wall -Wextra -std=c++17 cpp/test_caesar.cpp cpp/message.cpp -o /tmp/caesar_cpp_test && /tmp/caesar_cpp_test

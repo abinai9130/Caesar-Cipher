@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Caesar Cipher &amp; Frequency Visualizer</title>
+  <meta name="description" content="Interactive Caesar cipher shift explorer with live ciphertext, side-by-side English vs. shifted letter-frequency bars, and chi-squared auto-cracking." />
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --surface-alt: #f0ece4;
+      --text: #1c1917;
+      --muted: #645e56;
+      --border: #ddd6ca;
+      --accent: #0f766e;
+      --accent-soft: #ccfbf1;
+      --english-bar: #9aa0a6;
+      --observed-bar: #0f766e;
+      --best-bar: #c2410c;
+      --current-bar: #0f766e;
+      --chi-track: #e6e0d6;
+      --shadow: 0 2px 10px rgba(28, 25, 23, 0.06);
+      --radius: 12px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #141413;
+      --surface: #1e1e1c;
+      --surface-alt: #272724;
+      --text: #f3f1ec;
+      --muted: #a19b90;
+      --border: #34332e;
+      --accent: #2dd4bf;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --english-bar: #5a5953;
+      --observed-bar: #2dd4bf;
+      --best-bar: #fb923c;
+      --current-bar: #2dd4bf;
+      --chi-track: #2e2d29;
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover {
+      background: var(--surface-alt);
+      border-color: var(--muted);
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    button.primary:hover {
+      filter: brightness(1.06);
+      border-color: var(--accent);
+    }
+
+    button.chip {
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+    }
+
+    button.chip.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .slider-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+
+    .slider-group input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .shift-pill {
+      font-family: var(--mono);
+      font-size: 1rem;
+      font-weight: 700;
+      min-width: 58px;
+      text-align: center;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .stat {
+      display: flex;
+      flex-direction: column;
+      padding: 4px 12px;
+      border-left: 2px solid var(--border);
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .stat-value {
+      font-family: var(--mono);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .stat-value.is-best {
+      color: var(--best-bar);
+    }
+
+    .io-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 720px) {
+      .io-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .io-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    textarea, .output-box {
+      width: 100%;
+      min-height: 112px;
+      font-family: var(--mono);
+      font-size: 0.9rem;
+      line-height: 1.5;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      resize: vertical;
+    }
+
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .output-box {
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .preset-row span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 700;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .swatch {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .chart-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .freq-chart {
+      display: grid;
+      grid-template-columns: repeat(26, minmax(22px, 1fr));
+      gap: 4px;
+      align-items: end;
+      min-width: 620px;
+      height: 196px;
+      padding-top: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .freq-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+      cursor: pointer;
+    }
+
+    .bar-pair {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 2px;
+      width: 100%;
+      height: 156px;
+    }
+
+    .bar {
+      width: 42%;
+      min-height: 1px;
+      border-radius: 3px 3px 0 0;
+      transition: height 0.16s ease, opacity 0.15s ease;
+    }
+
+    .bar.english {
+      background: var(--english-bar);
+      opacity: 0.78;
+    }
+
+    .bar.observed {
+      background: var(--observed-bar);
+    }
+
+    .freq-col:hover .bar {
+      opacity: 1;
+      filter: brightness(1.1);
+    }
+
+    .letter-label {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 6px;
+      user-select: none;
+    }
+
+    .chi-chart {
+      display: grid;
+      grid-template-columns: repeat(26, minmax(18px, 1fr));
+      gap: 4px;
+      align-items: end;
+      min-width: 540px;
+      height: 120px;
+      padding-top: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chi-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    .chi-bar-wrap {
+      width: 100%;
+      height: 86px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .chi-bar {
+      width: 72%;
+      min-height: 2px;
+      background: var(--chi-track);
+      border-radius: 3px 3px 0 0;
+      transition: height 0.16s ease, background 0.15s ease;
+    }
+
+    .chi-col.is-best .chi-bar {
+      background: var(--best-bar);
+    }
+
+    .chi-col.is-current .chi-bar {
+      background: var(--current-bar);
+    }
+
+    .chi-col.is-current.is-best .chi-bar {
+      background: var(--best-bar);
+      box-shadow: 0 0 0 2px var(--text);
+    }
+
+    .chi-col.is-current .letter-label,
+    .chi-col.is-best .letter-label {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .hover-readout {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+      min-height: 1.25em;
+    }
+
+    .alphabet-strip {
+      display: grid;
+      grid-template-columns: repeat(26, minmax(22px, 1fr));
+      gap: 3px;
+      min-width: 620px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      text-align: center;
+    }
+
+    .map-cell {
+      padding: 4px 0;
+      border-radius: 4px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+    }
+
+    .map-cell .top {
+      color: var(--muted);
+      display: block;
+    }
+
+    .map-cell .arrow {
+      color: var(--muted);
+      font-size: 0.65rem;
+      display: block;
+      line-height: 1;
+    }
+
+    .map-cell .bottom {
+      color: var(--accent);
+      font-weight: 700;
+      display: block;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Caesar Cipher &amp; Frequency Visualizer</h1>
+        <p class="subtitle">Slide through all 26 shifts and watch the χ² distance drop to its minimum on English text.</p>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" type="button">Dark mode</button>
+        <button id="autoCrackBtn" class="primary" type="button">Auto-Crack (min χ²)</button>
+      </div>
+    </header>
+
+    <section class="panel" aria-label="Controls and text">
+      <div class="controls-row">
+        <div class="slider-group">
+          <button id="decShift" type="button" aria-label="Decrease shift">−</button>
+          <input id="shiftSlider" type="range" min="0" max="25" value="0" aria-label="Shift amount" />
+          <button id="incShift" type="button" aria-label="Increase shift">+</button>
+          <div class="shift-pill" id="shiftDisplay">-0</div>
+        </div>
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">Current χ²</span>
+            <span class="stat-value" id="currentChi">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Best shift</span>
+            <span class="stat-value is-best" id="bestShiftDisplay">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Letters</span>
+            <span class="stat-value" id="letterCount">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="io-grid">
+        <div>
+          <div class="io-label">
+            <label for="inputText">Input text (ciphertext or plaintext)</label>
+            <button id="clearBtn" type="button" class="chip">Clear</button>
+          </div>
+          <textarea id="inputText" spellcheck="false"></textarea>
+        </div>
+        <div>
+          <div class="io-label">
+            <span>Shifted output (decrypt shift = <span id="outShiftLabel">0</span>)</span>
+            <button id="copyBtn" type="button" class="chip">Copy</button>
+          </div>
+          <div id="outputText" class="output-box" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="preset-row">
+        <span>Samples:</span>
+        <button type="button" class="chip preset" data-text="Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu. Grq'w irujhw wr frpsduh wkh revhuyhg ohwwhu iuhtxhqflhv djdlqvw wbslfdo Hqjolvk wr zdwfk wkh fkl-vtxduhg vfruh gurs!">Secret message (shift 3)</button>
+        <button type="button" class="chip preset" data-text="Gur Pnrfne pvcure vf n fhofgvghgvba pvcure jurer rnpu yrggre vf ercynprq ol n yrggre fbzr svkrq ahzore bs cbfvgvbaf qbja gur nycunorg. Serdhrapl nanylfvf oernxf vg rssbegyrffyl!">ROT13 quote (shift 13)</button>
+        <button type="button" class="chip preset" data-text="DEXXEGOD">Short caveat: DEXXEGOD (shift 4)</button>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="Letter frequency comparison">
+      <div class="panel-header">
+        <h2 class="panel-title">Letter Frequencies: Output vs. Typical English</h2>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background: var(--english-bar);"></span>Expected English (%)</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--observed-bar);"></span>Current output (%)</span>
+        </div>
+      </div>
+      <div class="chart-scroll">
+        <div id="freqChart" class="freq-chart"></div>
+      </div>
+      <div id="freqReadout" class="hover-readout">Hover any letter bar to inspect observed %, expected %, and its χ² contribution.</div>
+    </section>
+
+    <section class="panel" aria-label="Chi-squared score across all 26 shifts">
+      <div class="panel-header">
+        <h2 class="panel-title">χ² Score Across All 26 Shifts (Click a Bar to Jump)</h2>
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background: var(--best-bar);"></span>Minimum χ² (best guess)</span>
+          <span class="legend-item"><span class="swatch" style="background: var(--current-bar);"></span>Selected shift</span>
+        </div>
+      </div>
+      <div class="chart-scroll">
+        <div id="chiChart" class="chi-chart"></div>
+      </div>
+      <div id="chiReadout" class="hover-readout">Lower χ² = closer match to typical English letter distribution.</div>
+    </section>
+
+    <section class="panel" aria-label="Alphabet mapping">
+      <div class="panel-header">
+        <h2 class="panel-title">Current Shift Mapping (Input → Output)</h2>
+      </div>
+      <div class="chart-scroll">
+        <div id="alphabetStrip" class="alphabet-strip"></div>
+      </div>
+    </section>
+
+    <footer>
+      Zero-dependency offline tool · Part of <strong>Caesar-Cipher</strong> (MIT License)
+    </footer>
+  </div>
+
+  <script>
+    const ENGLISH_FREQ = {
+      a: 8.167, b: 1.492, c: 2.782, d: 4.253, e: 12.702,
+      f: 2.228, g: 2.015, h: 6.094, i: 6.966, j: 0.153,
+      k: 0.772, l: 4.025, m: 2.406, n: 6.749, o: 7.507,
+      p: 1.929, q: 0.095, r: 5.987, s: 6.327, t: 9.056,
+      u: 2.758, v: 0.978, w: 2.360, x: 0.150, y: 1.974,
+      z: 0.074,
+    };
+    const LETTERS = Object.keys(ENGLISH_FREQ);
+
+    const inputEl = document.getElementById("inputText");
+    const outputEl = document.getElementById("outputText");
+    const sliderEl = document.getElementById("shiftSlider");
+    const shiftDisplayEl = document.getElementById("shiftDisplay");
+    const outShiftLabelEl = document.getElementById("outShiftLabel");
+    const currentChiEl = document.getElementById("currentChi");
+    const bestShiftDisplayEl = document.getElementById("bestShiftDisplay");
+    const letterCountEl = document.getElementById("letterCount");
+    const freqChartEl = document.getElementById("freqChart");
+    const chiChartEl = document.getElementById("chiChart");
+    const alphabetStripEl = document.getElementById("alphabetStrip");
+    const freqReadoutEl = document.getElementById("freqReadout");
+    const chiReadoutEl = document.getElementById("chiReadout");
+    const themeToggleEl = document.getElementById("themeToggle");
+
+    const defaultSample =
+      "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu. " +
+      "Grq'w irujhw wr frpsduh wkh revhuyhg ohwwhu iuhtxhqflhv djdlqvw wbslfdo Hqjolvk wr zdwfk wkh fkl-vtxduhg vfruh gurs!";
+
+    function decryptCaesar(text, shift) {
+      const s = ((shift % 26) + 26) % 26;
+      const inv = (26 - s) % 26;
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code >= 65 && code <= 90) {
+          out += String.fromCharCode(65 + ((code - 65 + inv) % 26));
+        } else if (code >= 97 && code <= 122) {
+          out += String.fromCharCode(97 + ((code - 97 + inv) % 26));
+        } else {
+          out += text[i];
+        }
+      }
+      return out;
+    }
+
+    function countLetters(text) {
+      const counts = new Array(26).fill(0);
+      let total = 0;
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code >= 65 && code <= 90) {
+          counts[code - 65]++;
+          total++;
+        } else if (code >= 97 && code <= 122) {
+          counts[code - 97]++;
+          total++;
+        }
+      }
+      return { counts, total };
+    }
+
+    function chiSquared(counts, total) {
+      if (total === 0) return Infinity;
+      let score = 0;
+      for (let i = 0; i < 26; i++) {
+        const expected = total * (ENGLISH_FREQ[LETTERS[i]] / 100);
+        const diff = counts[i] - expected;
+        score += (diff * diff) / expected;
+      }
+      return score;
+    }
+
+    // Build static DOM bars once for smooth CSS height transitions
+    const freqCols = [];
+    LETTERS.forEach((ch, idx) => {
+      const col = document.createElement("div");
+      col.className = "freq-col";
+      const pair = document.createElement("div");
+      pair.className = "bar-pair";
+      const engBar = document.createElement("div");
+      engBar.className = "bar english";
+      const obsBar = document.createElement("div");
+      obsBar.className = "bar observed";
+      pair.appendChild(engBar);
+      pair.appendChild(obsBar);
+      const label = document.createElement("div");
+      label.className = "letter-label";
+      label.textContent = ch.toUpperCase();
+      col.appendChild(pair);
+      col.appendChild(label);
+      freqChartEl.appendChild(col);
+      freqCols.push({ col, engBar, obsBar, idx, ch });
+    });
+
+    const chiCols = [];
+    for (let s = 0; s < 26; s++) {
+      const col = document.createElement("div");
+      col.className = "chi-col";
+      const wrap = document.createElement("div");
+      wrap.className = "chi-bar-wrap";
+      const bar = document.createElement("div");
+      bar.className = "chi-bar";
+      wrap.appendChild(bar);
+      const label = document.createElement("div");
+      label.className = "letter-label";
+      label.textContent = s;
+      col.appendChild(wrap);
+      col.appendChild(label);
+      col.addEventListener("click", () => {
+        sliderEl.value = s;
+        render();
+      });
+      chiChartEl.appendChild(col);
+      chiCols.push({ col, bar, shift: s });
+    }
+
+    const mapCells = [];
+    LETTERS.forEach((ch) => {
+      const cell = document.createElement("div");
+      cell.className = "map-cell";
+      cell.innerHTML = `<span class="top">${ch.toUpperCase()}</span><span class="arrow">↓</span><span class="bottom">${ch.toUpperCase()}</span>`;
+      alphabetStripEl.appendChild(cell);
+      mapCells.push(cell.querySelector(".bottom"));
+    });
+
+    let lastBestShift = 0;
+    let lastScores = new Array(26).fill(Infinity);
+    let lastCounts = new Array(26).fill(0);
+    let lastTotal = 0;
+
+    freqCols.forEach(({ col, idx, ch }) => {
+      col.addEventListener("mouseenter", () => {
+        const engPct = ENGLISH_FREQ[ch];
+        if (lastTotal === 0) {
+          freqReadoutEl.textContent = `${ch.toUpperCase()}: expected ${engPct.toFixed(2)}% (enter letters to compare)`;
+          return;
+        }
+        const obsCount = lastCounts[idx];
+        const obsPct = (obsCount / lastTotal) * 100;
+        const expectedCount = lastTotal * (engPct / 100);
+        const contrib = ((obsCount - expectedCount) ** 2) / expectedCount;
+        freqReadoutEl.textContent =
+          `${ch.toUpperCase()}: observed ${obsPct.toFixed(2)}% (${obsCount}/${lastTotal}) · ` +
+          `expected ${engPct.toFixed(2)}% (${expectedCount.toFixed(1)}) · χ² part = ${contrib.toFixed(2)}`;
+      });
+    });
+
+    chiCols.forEach(({ col, shift }) => {
+      col.addEventListener("mouseenter", () => {
+        const sc = lastScores[shift];
+        chiReadoutEl.textContent = Number.isFinite(sc)
+          ? `Shift ${shift}: χ² = ${sc.toFixed(2)}${shift === lastBestShift ? " (minimum!)" : ""}`
+          : `Shift ${shift}: no letters to score`;
+      });
+    });
+
+    function render() {
+      const text = inputEl.value;
+      const shift = parseInt(sliderEl.value, 10) || 0;
+      const output = decryptCaesar(text, shift);
+
+      shiftDisplayEl.textContent = `-${shift}`;
+      outShiftLabelEl.textContent = shift;
+      outputEl.textContent = output;
+
+      // Compute chi^2 for all 26 shifts
+      const scores = new Array(26);
+      let bestShift = 0;
+      let bestScore = Infinity;
+      let maxScore = 1;
+
+      for (let s = 0; s < 26; s++) {
+        const { counts, total } = countLetters(decryptCaesar(text, s));
+        const sc = chiSquared(counts, total);
+        scores[s] = sc;
+        if (sc < bestScore) {
+          bestScore = sc;
+          bestShift = s;
+        }
+        if (Number.isFinite(sc) && sc > maxScore) {
+          maxScore = sc;
+        }
+      }
+
+      lastBestShift = bestShift;
+      lastScores = scores;
+
+      // Current shift frequencies
+      const { counts, total } = countLetters(output);
+      lastCounts = counts;
+      lastTotal = total;
+      letterCountEl.textContent = total;
+
+      const curScore = scores[shift];
+      currentChiEl.textContent = Number.isFinite(curScore) ? curScore.toFixed(2) : "—";
+      currentChiEl.classList.toggle("is-best", Number.isFinite(curScore) && shift === bestShift);
+      bestShiftDisplayEl.textContent = Number.isFinite(bestScore)
+        ? `${bestShift} (${bestScore.toFixed(1)})`
+        : "—";
+
+      // Update frequency bars (scale to max percentage shown)
+      let maxPct = 14;
+      for (let i = 0; i < 26; i++) {
+        if (total > 0) {
+          const pct = (counts[i] / total) * 100;
+          if (pct > maxPct) maxPct = pct;
+        }
+        if (ENGLISH_FREQ[LETTERS[i]] > maxPct) maxPct = ENGLISH_FREQ[LETTERS[i]];
+      }
+
+      freqCols.forEach(({ engBar, obsBar, idx, ch }) => {
+        const engPct = ENGLISH_FREQ[ch];
+        const obsPct = total > 0 ? (counts[idx] / total) * 100 : 0;
+        engBar.style.height = `${Math.max(1, (engPct / maxPct) * 100)}%`;
+        obsBar.style.height = `${total > 0 ? Math.max(obsPct > 0 ? 1 : 0, (obsPct / maxPct) * 100) : 0}%`;
+      });
+
+      // Update chi^2 bar chart
+      chiCols.forEach(({ col, bar, shift: s }) => {
+        const sc = scores[s];
+        const pct = Number.isFinite(sc) ? Math.max(4, (sc / maxScore) * 100) : 4;
+        bar.style.height = `${pct}%`;
+        col.classList.toggle("is-best", Number.isFinite(bestScore) && s === bestShift);
+        col.classList.toggle("is-current", s === shift);
+      });
+
+      // Update alphabet strip
+      const inv = (26 - shift) % 26;
+      mapCells.forEach((bottomEl, i) => {
+        bottomEl.textContent = LETTERS[(i + inv) % 26].toUpperCase();
+      });
+    }
+
+    inputEl.addEventListener("input", render);
+    sliderEl.addEventListener("input", render);
+
+    document.getElementById("decShift").addEventListener("click", () => {
+      sliderEl.value = (parseInt(sliderEl.value, 10) + 25) % 26;
+      render();
+    });
+
+    document.getElementById("incShift").addEventListener("click", () => {
+      sliderEl.value = (parseInt(sliderEl.value, 10) + 1) % 26;
+      render();
+    });
+
+    document.getElementById("autoCrackBtn").addEventListener("click", () => {
+      sliderEl.value = lastBestShift;
+      render();
+    });
+
+    document.getElementById("clearBtn").addEventListener("click", () => {
+      inputEl.value = "";
+      render();
+      inputEl.focus();
+    });
+
+    document.getElementById("copyBtn").addEventListener("click", async (e) => {
+      try {
+        await navigator.clipboard.writeText(outputEl.textContent);
+        const btn = e.currentTarget;
+        const prev = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = prev; }, 1200);
+      } catch {
+        // Ignore clipboard errors in restricted file:// contexts
+      }
+    });
+
+    document.querySelectorAll(".preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        inputEl.value = btn.getAttribute("data-text");
+        sliderEl.value = 0;
+        render();
+      });
+    });
+
+    themeToggleEl.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeToggleEl.textContent = isDark ? "Dark mode" : "Light mode";
+    });
+
+    // Keyboard arrow support when not typing in textarea
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === inputEl) return;
+      if (e.key === "ArrowRight") {
+        sliderEl.value = (parseInt(sliderEl.value, 10) + 1) % 26;
+        render();
+      } else if (e.key === "ArrowLeft") {
+        sliderEl.value = (parseInt(sliderEl.value, 10) + 25) % 26;
+        render();
+      }
+    });
+
+    // Initial load
+    inputEl.value = defaultSample;
+    sliderEl.value = 0;
+    render();
+  </script>
+</body>
+</html>
