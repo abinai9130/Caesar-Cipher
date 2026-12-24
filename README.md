@@ -203,14 +203,32 @@ python3 py/vigenere.py decrypt "Lxfopv ef rnhr!" "LEMON"
 python3 py/vigenere.py crack "<ciphertext>"
 ```
 
+## Affine Cipher & Auto-Cracker (Modular Inverses)
+
+[py/affine.py](py/affine.py) generalizes the Caesar cipher (where `a = 1`) to the full affine formula mentioned at the top of this README:
+
+- **Encrypt:** $E(x) = (a \cdot x + b) \bmod 26$
+- **Decrypt:** $D(y) = a^{-1} \cdot (y - b) \bmod 26$
+
+A modular inverse $a^{-1} \bmod 26$ (computed with the Extended Euclidean Algorithm) exists only when $\gcd(a, 26) = 1$, leaving **12** valid values of `a` and **26** values of `b` (**312** keys total) — still trivially broken by χ² scoring.
+
+```bash
+# Encrypt / decrypt
+python3 py/affine.py encrypt "Hello World!" 5 8
+python3 py/affine.py decrypt "Rclla Oaplx!" 5 8
+
+# Auto-crack all 312 valid (a, b) keys
+python3 py/affine.py crack "<ciphertext>"
+```
+
 ## How to Run & Test
 
 ```bash
 # JavaScript
 npm test
 
-# Python (Caesar + Vigenère)
-python3 -m unittest py/test_caesar.py py/test_vigenere.py -v
+# Python (Caesar + Vigenère + Affine)
+python3 -m unittest py/test_caesar.py py/test_vigenere.py py/test_affine.py -v
 
 # C++
 g++ -Wall -Wextra -std=c++17 cpp/test_caesar.cpp cpp/message.cpp -o /tmp/caesar_cpp_test && /tmp/caesar_cpp_test
