@@ -1,4 +1,5 @@
 const assert = require("assert");
+const fs = require("fs");
 const path = require("path");
 
 const {
@@ -9,6 +10,18 @@ const {
 	rankCandidates,
 	chiSquaredScore,
 } = require(path.join(__dirname, "js", "lib.js"));
+
+// Shared cross-language test vectors
+const vectors = JSON.parse(fs.readFileSync(path.join(__dirname, "test_vectors.json"), "utf8"));
+for (const c of vectors.cipher_cases) {
+	assert.strictEqual(encrypt(c.plaintext, c.shift), c.ciphertext, `encrypt vector: ${c.name}`);
+	assert.strictEqual(decrypt(c.ciphertext, c.shift), c.plaintext, `decrypt vector: ${c.name}`);
+}
+for (const c of vectors.crack_cases) {
+	const result = crack(c.ciphertext);
+	assert.strictEqual(result.shift, c.shift, `crack shift vector: ${c.name}`);
+	assert.strictEqual(result.plaintext, c.plaintext, `crack plaintext vector: ${c.name}`);
+}
 
 // Encryption
 assert.strictEqual(encrypt("Hello World!", 4), "Lipps Asvph!");

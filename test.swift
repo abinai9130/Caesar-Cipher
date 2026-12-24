@@ -29,6 +29,15 @@ func test() -> Int {
     assertEqual("gymmuay".decrypt(98), "message", "Decrypt handles shift > 26")
     assertEqual("Hello".encrypt(Int.min), "Hello".decrypt(Int.min).encrypt(Int.min).encrypt(Int.min), "Handles Int.min safely")
     assertEqual("Hello".decrypt(Int.min).encrypt(Int.min), "Hello", "Round-trips Int.min safely")
+
+    let candidates = "gymmuay".bruteForce()
+    assertEqual(candidates.count == 26 ? candidates[20] : "", "message", "bruteForce recovers shift 20")
+    assertEqual("12345 !!!".chiSquaredScore().isInfinite ? "inf" : "finite", "inf", "Non-letter chi^2 is infinity")
+
+    let sample = "This is a secret message through Caesar cipher. Don't forget to compare the observed letter frequencies against typical English to watch the chi-squared score drop!"
+    let cracked = sample.encrypt(3).crack()
+    assertEqual(cracked.shift == 3 ? cracked.plaintext : "shift=\(cracked.shift)", sample, "crack recovers shift 3")
+
     print("Tests are done.")
     return 0
 }

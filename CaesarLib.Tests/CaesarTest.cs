@@ -69,4 +69,24 @@ public class CaesarTest
         encryptNull.Should().Throw<ArgumentNullException>();
         decryptNull.Should().Throw<ArgumentNullException>();
     }
+
+    [Fact]
+    public void BruteForce_Returns_All_26_Candidates()
+    {
+        var candidates = Caesar.BruteForce("gymmuay");
+        candidates.Should().HaveCount(26);
+        candidates[0].Should().Be("gymmuay");
+        candidates[20].Should().Be("message");
+    }
+
+    [Fact]
+    public void Crack_Recovers_English_Shift_And_Scores_NonLetters_As_Infinity()
+    {
+        const string plaintext = "This is a secret message through Caesar cipher. Don't forget to compare the observed letter frequencies against typical English to watch the chi-squared score drop!";
+        var ciphertext = Caesar.Encrypt(plaintext, 3);
+        var result = Caesar.Crack(ciphertext);
+        result.Shift.Should().Be(3);
+        result.Plaintext.Should().Be(plaintext);
+        Caesar.ChiSquaredScore("12345 !!!").Should().Be(double.PositiveInfinity);
+    }
 }
