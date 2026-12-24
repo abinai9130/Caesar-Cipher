@@ -36,7 +36,7 @@ jobs:
         run: npm test
 
       - name: Run Python tests
-        run: python3 -m unittest py/test_caesar.py py/test_vigenere.py -v
+        run: python3 -m unittest py/test_caesar.py py/test_vigenere.py py/test_affine.py -v
 
       - name: Build and test C++
         run: |
