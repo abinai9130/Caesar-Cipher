@@ -148,12 +148,13 @@ All implementations use a consistent **mod-26 Latin alphabet** shift, preserve l
 
 Language   | Encrypt                                     | Decrypt                                     | Notes
 ---------- | ------------------------------------------- | ------------------------------------------- | -----
+C          | [caesar.c](c/caesar.c)                      | [caesar.c](c/caesar.c)                      | ISO C11, `rot13`, `crack`; build/test via [Makefile](c/Makefile)
 C#         | [Caesar.cs](CaesarLib/Caesar.cs)            | [Caesar.cs](CaesarLib/Caesar.cs)            | Targets .NET 8; `BruteForce`, `Crack`; xUnit tests in [CaesarLib.Tests](CaesarLib.Tests/CaesarTest.cs)
 C++        | [message.cpp](cpp/message.cpp)              | [message.cpp](cpp/message.cpp)              | `decrypt()` returns `std::string`; `bruteForce`, `crack`; tests in [test_caesar.cpp](cpp/test_caesar.cpp)
 Java       | [CaesarCipher.java](java/CaesarCipher.java) | [CaesarCipher.java](java/CaesarCipher.java) | Alternating two-key mode; `bruteForce`, `crack`; tests in [CaesarCipherTest.java](java/CaesarCipherTest.java)
-JavaScript | [encrypt.js](js/encrypt.js)                 | [decrypt.js](js/decrypt.js)                 | [bruteforce.js](js/bruteforce.js), [crack.js](js/crack.js); combined in [lib.js](js/lib.js)
-Python     | [encrypt.py](py/encrypt.py)                 | [decrypt.py](py/decrypt.py)                 | [bruteforce.py](py/bruteforce.py), [crack.py](py/crack.py), [vigenere.py](py/vigenere.py), [affine.py](py/affine.py)
-Swift      | [lib.swift](swift/lib.swift)                | [lib.swift](swift/lib.swift)                | `bruteForce()`, `crack()`; tests in [test.swift](test.swift)
+JavaScript | [encrypt.js](js/encrypt.js)                 | [decrypt.js](js/decrypt.js)                 | `rot13`, [bruteforce.js](js/bruteforce.js), [crack.js](js/crack.js), [vigenere.js](js/vigenere.js), [affine.js](js/affine.js)
+Python     | [encrypt.py](py/encrypt.py)                 | [decrypt.py](py/decrypt.py)                 | [cli.py](py/cli.py), [crack.py](py/crack.py), [vigenere.py](py/vigenere.py), [affine.py](py/affine.py), [classical.py](py/classical.py)
+Swift      | [lib.swift](swift/lib.swift)                | [lib.swift](swift/lib.swift)                | `bruteForce()`, `crack()`, plus SwiftPM package ([Package.swift](Package.swift))
 
 ## Auto-Cracking with Frequency Analysis (χ² Test)
 
@@ -175,37 +176,35 @@ python3 py/crack.py "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu."
 node js/crack.js "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu."
 ```
 
-## Interactive Visualizer
+## Interactive Visualizer (Caesar, Vigenère & Affine)
 
-Open [web/index.html](web/index.html) directly in any browser (zero external dependencies, works offline) to:
+Open [web/index.html](web/index.html) directly in any browser (zero external dependencies, works offline) or enable **Settings → Pages → GitHub Actions** to deploy it automatically via [.github/workflows/pages.yml](.github/workflows/pages.yml).
 
-- Slide through all 26 shifts with live decryption output and keyboard arrows (`←` / `→`).
-- Compare output letter frequencies side-by-side with typical English (`A`–`Z`) and inspect each letter's χ² contribution on hover.
-- View the χ² curve across all 26 shifts, click any bar to jump, or press **Auto-Crack (min χ²)**.
+- **Caesar tab:** Shift slider (`0–25`), keyboard arrows (`←`/`→`), side-by-side English vs. output frequency bars, clickable 26-shift χ² chart, live alphabet mapping, and **Auto-Crack (min χ²)**.
+- **Vigenère tab:** Encrypt/Decrypt mode, live text IoC, **clickable average column IoC bar chart (`k=1..16`)** with English `0.0667` reference line, and **Auto-Crack (IoC + χ²)**.
+- **Affine tab:** Encrypt/Decrypt mode, valid `a` dropdown (12 coprime values mod 26) showing live $a^{-1} \bmod 26$, `b` slider, live formula, and **Auto-Crack (all 312 keys)** with clickable top 3 candidates.
 
 ## Vigenère Cipher & Auto-Cracker (IoC + χ²)
 
-[py/vigenere.py](py/vigenere.py) extends the Caesar cracker to polyalphabetic **Vigenère ciphers** in two stages:
+[py/vigenere.py](py/vigenere.py) and [js/vigenere.js](js/vigenere.js) extend the Caesar cracker to polyalphabetic **Vigenère ciphers** in two stages:
 
 1. **Estimate key length `k`** with the **Index of Coincidence (IoC)**:
 
    $$\text{IoC} = \frac{\sum_{i=0}^{25} n_i(n_i - 1)}{N(N - 1)}$$
 
    English averages **~0.0667** while uniform random letters average **~0.0385**. Splitting the ciphertext into `k` columns makes the true key length (and its multiples) spike toward English IoC.
-2. **Crack each column as a Caesar cipher** by reusing `crack()` from [py/crack.py](py/crack.py), with a small complexity penalty (`chi^2 + 8 * k`) so longer multiples don't overfit short columns.
+2. **Crack each column as a Caesar cipher** by reusing `crack()` from [py/crack.py](py/crack.py) / [js/crack.js](js/crack.js), with a small complexity penalty (`chi^2 + 8 * k`) so longer multiples don't overfit short columns.
 
 ```bash
-# Encrypt / decrypt
 python3 py/vigenere.py encrypt "Attack at dawn!" "LEMON"
 python3 py/vigenere.py decrypt "Lxfopv ef rnhr!" "LEMON"
-
-# Auto-crack (estimates key length via IoC, or pass an explicit length)
 python3 py/vigenere.py crack "<ciphertext>"
+node js/vigenere.js crack "<ciphertext>"
 ```
 
 ## Affine Cipher & Auto-Cracker (Modular Inverses)
 
-[py/affine.py](py/affine.py) generalizes the Caesar cipher (where `a = 1`) to the full affine formula mentioned at the top of this README:
+[py/affine.py](py/affine.py) and [js/affine.js](js/affine.js) generalize the Caesar cipher (where `a = 1`) to:
 
 - **Encrypt:** $E(x) = (a \cdot x + b) \bmod 26$
 - **Decrypt:** $D(y) = a^{-1} \cdot (y - b) \bmod 26$
@@ -213,12 +212,22 @@ python3 py/vigenere.py crack "<ciphertext>"
 A modular inverse $a^{-1} \bmod 26$ (computed with the Extended Euclidean Algorithm) exists only when $\gcd(a, 26) = 1$, leaving **12** valid values of `a` and **26** values of `b` (**312** keys total) — still trivially broken by χ² scoring.
 
 ```bash
-# Encrypt / decrypt
 python3 py/affine.py encrypt "Hello World!" 5 8
 python3 py/affine.py decrypt "Rclla Oaplx!" 5 8
-
-# Auto-crack all 312 valid (a, b) keys
 python3 py/affine.py crack "<ciphertext>"
+node js/affine.js crack "<ciphertext>"
+```
+
+## Unified CLI & Additional Classical Ciphers
+
+[py/cli.py](py/cli.py) wraps every cipher with `--file` / `--out` support, and [py/classical.py](py/classical.py) adds **ROT13**, **Atbash** (alphabet reversal), **Rail Fence** (transposition — preserves letter frequencies!), and **Playfair** (5×5 `I/J`-merged digraph cipher).
+
+```bash
+python3 py/cli.py rot13 "Hello World!"
+python3 py/cli.py crack --file secret.txt --out decoded.txt
+python3 py/cli.py atbash "abc XYZ"
+python3 py/cli.py railfence encrypt "WE ARE DISCOVERED FLEE AT ONCE" --rails 3
+python3 py/cli.py playfair encrypt "Hide the gold in the tree stump" --key "PLAYFAIR EXAMPLE"
 ```
 
 ## How to Run & Test
@@ -227,8 +236,11 @@ python3 py/affine.py crack "<ciphertext>"
 # JavaScript
 npm test
 
-# Python (Caesar + Vigenère + Affine)
-python3 -m unittest py/test_caesar.py py/test_vigenere.py py/test_affine.py -v
+# Python (Caesar, Vigenère, Affine, Classical, CLI)
+python3 -m unittest py/test_caesar.py py/test_vigenere.py py/test_affine.py py/test_classical.py py/test_cli.py -v
+
+# C
+make -C c test
 
 # C++
 g++ -Wall -Wextra -std=c++17 cpp/test_caesar.cpp cpp/message.cpp -o /tmp/caesar_cpp_test && /tmp/caesar_cpp_test
@@ -239,8 +251,9 @@ javac -d /tmp/java_classes java/CaesarCipher.java java/CaesarCipherTest.java && 
 # C# (.NET 8+)
 dotnet test CaesarSolution.sln
 
-# Swift
+# Swift (script + SwiftPM)
 cat swift/lib.swift test.swift | swift -
+swift test
 ```
 
 ## License
