@@ -490,6 +490,46 @@
       display: inline-block;
     }
 
+    .playfair-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 42px);
+      gap: 4px;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .pf-cell {
+      width: 42px;
+      height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .pf-cell.is-key {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .rail-pre {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.55;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+      white-space: pre;
+      margin: 0;
+    }
+
     footer {
       text-align: center;
       font-size: 0.8rem;
@@ -514,6 +554,7 @@
       <button type="button" class="tab-btn active" role="tab" data-tab="caesar" aria-selected="true">Caesar (χ²)</button>
       <button type="button" class="tab-btn" role="tab" data-tab="vigenere" aria-selected="false">Vigenère (IoC)</button>
       <button type="button" class="tab-btn" role="tab" data-tab="affine" aria-selected="false">Affine (mod 26)</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="classical" aria-selected="false">Classical (Atbash · Rail · Playfair)</button>
     </nav>
 
     <!-- ===================== CAESAR TAB ===================== -->
@@ -721,6 +762,101 @@
           <h2 class="panel-title">Top 3 Candidates Across All 312 Valid (a, b) Keys (Click to Apply)</h2>
         </div>
         <div id="affTopList" class="ranked-list"></div>
+      </section>
+    </div>
+
+    <!-- ===================== CLASSICAL TAB ===================== -->
+    <div id="tab-classical" class="tab-pane">
+      <!-- Atbash -->
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Atbash (Self-Inverse Alphabet Reversal: A↔Z, B↔Y…)</h2>
+          <button id="atbashCopyBtn" type="button" class="chip">Copy</button>
+        </div>
+        <div class="io-grid">
+          <div>
+            <div class="io-label"><label for="atbashInput">Input text</label></div>
+            <textarea id="atbashInput" style="min-height: 76px;" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <div class="io-label"><span>Output (apply again to decode)</span></div>
+            <div id="atbashOutput" class="output-box" style="min-height: 76px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Rail Fence -->
+      <section class="panel">
+        <div class="controls-row">
+          <div class="control-group">
+            <h2 class="panel-title">Rail Fence (Transposition)</h2>
+            <button id="rfEncMode" type="button" class="chip active">Encrypt</button>
+            <button id="rfDecMode" type="button" class="chip">Decrypt</button>
+            <label for="rfRails" style="font-size: 0.82rem; color: var(--muted); font-weight: 600;">Rails:</label>
+            <input id="rfRails" type="range" min="2" max="8" value="3" style="width: 100px;" />
+            <span class="pill" id="rfRailsVal" style="min-width: 40px;">3</span>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-label">Input χ²</span>
+              <span class="stat-value" id="rfInChi">—</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Output χ²</span>
+              <span class="stat-value is-best" id="rfOutChi">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="io-grid" style="margin-bottom: 12px;">
+          <div>
+            <div class="io-label"><label for="rfInput">Input text</label></div>
+            <textarea id="rfInput" style="min-height: 76px;" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <div class="io-label">
+              <span>Output (<span id="rfModeLabel">Encrypt</span>)</span>
+              <button id="rfCopyBtn" type="button" class="chip">Copy</button>
+            </div>
+            <div id="rfOutput" class="output-box" style="min-height: 76px;"></div>
+          </div>
+        </div>
+        <div class="io-label"><span>Zig-zag rail diagram (note: χ² stays identical — single-letter frequencies do NOT change!)</span></div>
+        <pre id="rfWave" class="rail-pre"></pre>
+      </section>
+
+      <!-- Playfair -->
+      <section class="panel">
+        <div class="controls-row">
+          <div class="control-group">
+            <h2 class="panel-title">Playfair (5×5 Digraph, I/J merged)</h2>
+            <button id="pfEncMode" type="button" class="chip active">Encrypt</button>
+            <button id="pfDecMode" type="button" class="chip">Decrypt</button>
+            <label for="pfKey" style="font-size: 0.82rem; color: var(--muted); font-weight: 600;">Key:</label>
+            <input id="pfKey" type="text" value="PLAYFAIR EXAMPLE" style="width: 190px;" spellcheck="false" />
+          </div>
+        </div>
+        <div class="controls-row" style="align-items: flex-start;">
+          <div>
+            <div class="io-label"><span>5×5 Key Square</span></div>
+            <div id="pfGrid" class="playfair-grid"></div>
+          </div>
+          <div style="flex: 1 1 360px; min-width: 0;">
+            <div class="io-grid">
+              <div>
+                <div class="io-label"><label for="pfInput">Input text</label></div>
+                <textarea id="pfInput" style="min-height: 92px;" spellcheck="false"></textarea>
+              </div>
+              <div>
+                <div class="io-label">
+                  <span>Output (<span id="pfModeLabel">Encrypt</span>)</span>
+                  <button id="pfCopyBtn" type="button" class="chip">Copy</button>
+                </div>
+                <div id="pfOutput" class="output-box" style="min-height: 92px;"></div>
+              </div>
+            </div>
+            <div id="pfPairs" class="hover-readout" style="margin-top: 10px;"></div>
+          </div>
+        </div>
       </section>
     </div>
 
@@ -1280,6 +1416,202 @@
     affBEl.addEventListener("input", renderAffine);
     affInputEl.addEventListener("input", renderAffine);
 
+    // ---------- Classical Tab (Atbash, Rail Fence, Playfair) ----------
+    function atbash(text) {
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        const c = text.charCodeAt(i);
+        if (c >= 65 && c <= 90) out += String.fromCharCode(90 - (c - 65));
+        else if (c >= 97 && c <= 122) out += String.fromCharCode(122 - (c - 97));
+        else out += text[i];
+      }
+      return out;
+    }
+
+    function railPattern(len, rails) {
+      const pattern = [];
+      let r = 0, dir = 1;
+      for (let i = 0; i < len; i++) {
+        pattern.push(r);
+        r += dir;
+        if (r === 0 || r === rails - 1) dir *= -1;
+      }
+      return pattern;
+    }
+
+    function railFenceEncrypt(text, rails) {
+      if (!text || rails < 2) return text;
+      const rows = Array.from({ length: rails }, () => "");
+      const pattern = railPattern(text.length, rails);
+      for (let i = 0; i < text.length; i++) rows[pattern[i]] += text[i];
+      return rows.join("");
+    }
+
+    function railFenceDecrypt(text, rails) {
+      if (!text || rails < 2) return text;
+      const pattern = railPattern(text.length, rails);
+      const counts = new Array(rails).fill(0);
+      for (const r of pattern) counts[r]++;
+      const rows = [];
+      let idx = 0;
+      for (let r = 0; r < rails; r++) {
+        rows.push(text.slice(idx, idx + counts[r]));
+        idx += counts[r];
+      }
+      const pos = new Array(rails).fill(0);
+      let out = "";
+      for (const r of pattern) out += rows[r][pos[r]++];
+      return out;
+    }
+
+    function buildPlayfairMatrix(key) {
+      const seen = new Set();
+      const keyLetters = new Set();
+      const square = [];
+      const cleanKey = key.toUpperCase().replace(/J/g, "I");
+      for (const ch of cleanKey) {
+        if (ch >= "A" && ch <= "Z" && !seen.has(ch)) {
+          seen.add(ch);
+          keyLetters.add(ch);
+          square.push(ch);
+        }
+      }
+      for (const ch of "ABCDEFGHIKLMNOPQRSTUVWXYZ") {
+        if (!seen.has(ch)) { seen.add(ch); square.push(ch); }
+      }
+      return { square, keyLetters };
+    }
+
+    function playfairRun(text, key, decryptMode) {
+      const { square, keyLetters } = buildPlayfairMatrix(key);
+      const pos = {};
+      for (let i = 0; i < 25; i++) pos[square[i]] = [Math.floor(i / 5), i % 5];
+
+      const clean = text.toUpperCase().replace(/J/g, "I").replace(/[^A-Z]/g, "");
+      const pairs = [];
+      if (decryptMode) {
+        for (let i = 0; i + 1 < clean.length; i += 2) pairs.push([clean[i], clean[i + 1]]);
+      } else {
+        let i = 0;
+        while (i < clean.length) {
+          const a = clean[i];
+          if (i + 1 < clean.length && clean[i + 1] !== a) {
+            pairs.push([a, clean[i + 1]]);
+            i += 2;
+          } else {
+            pairs.push([a, a === "X" ? "Q" : "X"]);
+            i += 1;
+          }
+        }
+      }
+
+      const delta = decryptMode ? 4 : 1;
+      const outPairs = pairs.map(([a, b]) => {
+        const [r1, c1] = pos[a];
+        const [r2, c2] = pos[b];
+        if (r1 === r2) return square[r1 * 5 + ((c1 + delta) % 5)] + square[r2 * 5 + ((c2 + delta) % 5)];
+        if (c1 === c2) return square[((r1 + delta) % 5) * 5 + c1] + square[((r2 + delta) % 5) * 5 + c2];
+        return square[r1 * 5 + c2] + square[r2 * 5 + c1];
+      });
+
+      return { square, keyLetters, pairs, outPairs, output: outPairs.join("") };
+    }
+
+    // Atbash wiring
+    const atbashInputEl = document.getElementById("atbashInput");
+    const atbashOutputEl = document.getElementById("atbashOutput");
+    function renderAtbash() {
+      atbashOutputEl.textContent = atbash(atbashInputEl.value);
+    }
+    atbashInputEl.addEventListener("input", renderAtbash);
+    document.getElementById("atbashCopyBtn").addEventListener("click", (e) => copyHelper(atbashOutputEl.textContent, e.currentTarget));
+
+    // Rail Fence wiring
+    const rfInputEl = document.getElementById("rfInput");
+    const rfOutputEl = document.getElementById("rfOutput");
+    const rfRailsEl = document.getElementById("rfRails");
+    const rfRailsValEl = document.getElementById("rfRailsVal");
+    const rfModeLabelEl = document.getElementById("rfModeLabel");
+    const rfInChiEl = document.getElementById("rfInChi");
+    const rfOutChiEl = document.getElementById("rfOutChi");
+    const rfWaveEl = document.getElementById("rfWave");
+    let rfDecryptMode = false;
+
+    function renderRailFence() {
+      const rails = parseInt(rfRailsEl.value, 10);
+      const text = rfInputEl.value;
+      const out = rfDecryptMode ? railFenceDecrypt(text, rails) : railFenceEncrypt(text, rails);
+      rfRailsValEl.textContent = rails;
+      rfModeLabelEl.textContent = rfDecryptMode ? "Decrypt" : "Encrypt";
+      rfOutputEl.textContent = out;
+
+      const inChi = chiSquaredText(text);
+      const outChi = chiSquaredText(out);
+      rfInChiEl.textContent = Number.isFinite(inChi) ? inChi.toFixed(2) : "—";
+      rfOutChiEl.textContent = Number.isFinite(outChi) ? outChi.toFixed(2) : "—";
+
+      const waveText = (rfDecryptMode ? out : text).slice(0, 48);
+      if (!waveText) {
+        rfWaveEl.textContent = "(enter text above to visualize rails)";
+        return;
+      }
+      const pat = railPattern(waveText.length, rails);
+      const lines = [];
+      for (let r = 0; r < rails; r++) {
+        let row = `R${r + 1}: `;
+        for (let i = 0; i < waveText.length; i++) {
+          row += pat[i] === r ? waveText[i] : "·";
+        }
+        lines.push(row);
+      }
+      rfWaveEl.textContent = lines.join("\n");
+    }
+
+    document.getElementById("rfEncMode").addEventListener("click", (e) => {
+      rfDecryptMode = false; e.currentTarget.classList.add("active"); document.getElementById("rfDecMode").classList.remove("active"); renderRailFence();
+    });
+    document.getElementById("rfDecMode").addEventListener("click", (e) => {
+      rfDecryptMode = true; e.currentTarget.classList.add("active"); document.getElementById("rfEncMode").classList.remove("active"); renderRailFence();
+    });
+    rfRailsEl.addEventListener("input", renderRailFence);
+    rfInputEl.addEventListener("input", renderRailFence);
+    document.getElementById("rfCopyBtn").addEventListener("click", (e) => copyHelper(rfOutputEl.textContent, e.currentTarget));
+
+    // Playfair wiring
+    const pfKeyEl = document.getElementById("pfKey");
+    const pfInputEl = document.getElementById("pfInput");
+    const pfOutputEl = document.getElementById("pfOutput");
+    const pfModeLabelEl = document.getElementById("pfModeLabel");
+    const pfGridEl = document.getElementById("pfGrid");
+    const pfPairsEl = document.getElementById("pfPairs");
+    let pfDecryptMode = false;
+
+    function renderPlayfair() {
+      const res = playfairRun(pfInputEl.value, pfKeyEl.value, pfDecryptMode);
+      pfModeLabelEl.textContent = pfDecryptMode ? "Decrypt" : "Encrypt";
+      pfOutputEl.textContent = res.output;
+      pfGridEl.innerHTML = "";
+      res.square.forEach((ch) => {
+        const cell = document.createElement("div");
+        cell.className = "pf-cell" + (res.keyLetters.has(ch) ? " is-key" : "");
+        cell.textContent = ch === "I" ? "I/J" : ch;
+        pfGridEl.appendChild(cell);
+      });
+      pfPairsEl.textContent = res.pairs.length
+        ? "Digraphs: " + res.pairs.map((p, i) => `${p.join("")}→${res.outPairs[i]}`).slice(0, 12).join("  ") + (res.pairs.length > 12 ? "  …" : "")
+        : "Enter letters to see digraph pairs.";
+    }
+
+    document.getElementById("pfEncMode").addEventListener("click", (e) => {
+      pfDecryptMode = false; e.currentTarget.classList.add("active"); document.getElementById("pfDecMode").classList.remove("active"); renderPlayfair();
+    });
+    document.getElementById("pfDecMode").addEventListener("click", (e) => {
+      pfDecryptMode = true; e.currentTarget.classList.add("active"); document.getElementById("pfEncMode").classList.remove("active"); renderPlayfair();
+    });
+    pfKeyEl.addEventListener("input", renderPlayfair);
+    pfInputEl.addEventListener("input", renderPlayfair);
+    document.getElementById("pfCopyBtn").addEventListener("click", (e) => copyHelper(pfOutputEl.textContent, e.currentTarget));
+
     // ---------- Initial load ----------
     inputEl.value = "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu. Grq'w irujhw wr frpsduh wkh revhuyhg ohwwhu iuhtxhqflhv djdlqvw wbslfdo Hqjolvk wr zdwfk wkh fkl-vtxduhg vfruh gurs!";
     vigInputEl.value = vigTransform(vigPlainSample, "LEMON", false);
@@ -1287,10 +1619,16 @@
     affInputEl.value = affineTransform(affPlainSample, 7, 15, false);
     affAEl.value = "7";
     affBEl.value = "15";
+    atbashInputEl.value = "Hello, Caesar Cipher! ABC XYZ";
+    rfInputEl.value = "WE ARE DISCOVERED FLEE AT ONCE";
+    pfInputEl.value = "Hide the gold in the tree stump";
 
     renderCaesar();
     renderVigenere();
     renderAffine();
+    renderAtbash();
+    renderRailFence();
+    renderPlayfair();
   </script>
 </body>
 </html>
