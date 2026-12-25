@@ -1,5 +1,7 @@
 # Caesar Cipher
 
+**Live Interactive Visualizer:** https://abinai9130.github.io/Caesar-Cipher/
+
 ## History and usage
 
 The Caesar Cipher was named after Julius Caesar (100 B.C. – 44 B.C.), who used it for secret military communication. The Caesar Cipher is a substitution cipher. Julius Caesar originally used a shift of three to encrypt and decrypt messages. The encryption is performed using an affine function: f(x)=x+b.
@@ -176,13 +178,14 @@ python3 py/crack.py "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu."
 node js/crack.js "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu."
 ```
 
-## Interactive Visualizer (Caesar, Vigenère & Affine)
+## Interactive Visualizer (Caesar, Vigenère, Affine & Classical)
 
-Open [web/index.html](web/index.html) directly in any browser (zero external dependencies, works offline) or enable **Settings → Pages → GitHub Actions** to deploy it automatically via [.github/workflows/pages.yml](.github/workflows/pages.yml).
+Open the live visualizer at **https://abinai9130.github.io/Caesar-Cipher/** (or open [web/index.html](web/index.html) offline in any browser; auto-deployed via [.github/workflows/pages.yml](.github/workflows/pages.yml)).
 
 - **Caesar tab:** Shift slider (`0–25`), keyboard arrows (`←`/`→`), side-by-side English vs. output frequency bars, clickable 26-shift χ² chart, live alphabet mapping, and **Auto-Crack (min χ²)**.
 - **Vigenère tab:** Encrypt/Decrypt mode, live text IoC, **clickable average column IoC bar chart (`k=1..16`)** with English `0.0667` reference line, and **Auto-Crack (IoC + χ²)**.
 - **Affine tab:** Encrypt/Decrypt mode, valid `a` dropdown (12 coprime values mod 26) showing live $a^{-1} \bmod 26$, `b` slider, live formula, and **Auto-Crack (all 312 keys)** with clickable top 3 candidates.
+- **Classical tab:** **Atbash** (self-inverse `A↔Z`), **Rail Fence** (zig-zag wave diagram proving transposition keeps χ² identical!), and **Playfair** (live 5×5 `I/J`-merged key square and digraph pairs).
 
 ## Vigenère Cipher & Auto-Cracker (IoC + χ²)
 
