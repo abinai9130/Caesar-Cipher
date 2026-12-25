@@ -107,7 +107,9 @@ obj/
 *.o
 *.out
 caesar_cpp
+c/test_caesar
 
 ### Swift ###
 .build/
+.swiftpm/
 test_swift

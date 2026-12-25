@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Caesar Cipher &amp; Frequency Visualizer</title>
-  <meta name="description" content="Interactive Caesar cipher shift explorer with live ciphertext, side-by-side English vs. shifted letter-frequency bars, and chi-squared auto-cracking." />
+  <title>Classical Cipher &amp; Frequency Visualizer</title>
+  <meta name="description" content="Interactive Caesar, Vigenere, and Affine cipher visualizer with live letter-frequency analysis, chi-squared scoring, IoC key-length estimation, and modular inverse display." />
   <style>
     :root {
       --bg: #f6f3ee;
@@ -43,9 +43,7 @@
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -68,7 +66,7 @@
       align-items: flex-end;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 16px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
@@ -86,11 +84,37 @@
       color: var(--muted);
     }
 
-    .header-actions {
+    .tabs {
       display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 2px;
     }
+
+    .tab-btn {
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); border-color: var(--muted); }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: var(--bg);
+      border-color: var(--accent);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
 
     button {
       font-family: var(--sans);
@@ -105,14 +129,8 @@
       transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
     }
 
-    button:hover {
-      background: var(--surface-alt);
-      border-color: var(--muted);
-    }
-
-    button:active {
-      transform: translateY(1px);
-    }
+    button:hover { background: var(--surface-alt); border-color: var(--muted); }
+    button:active { transform: translateY(1px); }
 
     button.primary {
       background: var(--accent);
@@ -120,10 +138,7 @@
       border-color: var(--accent);
     }
 
-    button.primary:hover {
-      filter: brightness(1.06);
-      border-color: var(--accent);
-    }
+    button.primary:hover { filter: brightness(1.06); border-color: var(--accent); }
 
     button.chip {
       font-size: 0.78rem;
@@ -157,24 +172,46 @@
       margin-bottom: 14px;
     }
 
+    .control-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
     .slider-group {
       display: flex;
       align-items: center;
       gap: 10px;
-      flex: 1 1 280px;
+      flex: 1 1 260px;
       min-width: 0;
     }
 
-    .slider-group input[type="range"] {
+    input[type="range"] {
       flex: 1;
       accent-color: var(--accent);
       height: 6px;
       cursor: pointer;
     }
 
-    .shift-pill {
+    input[type="text"], select {
       font-family: var(--mono);
-      font-size: 1rem;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+
+    input[type="text"]:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.95rem;
       font-weight: 700;
       min-width: 58px;
       text-align: center;
@@ -187,7 +224,7 @@
     .stats {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 12px;
       align-items: center;
     }
 
@@ -207,13 +244,11 @@
 
     .stat-value {
       font-family: var(--mono);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
     }
 
-    .stat-value.is-best {
-      color: var(--best-bar);
-    }
+    .stat-value.is-best { color: var(--best-bar); }
 
     .io-grid {
       display: grid;
@@ -222,9 +257,7 @@
     }
 
     @media (max-width: 720px) {
-      .io-grid {
-        grid-template-columns: 1fr;
-      }
+      .io-grid { grid-template-columns: 1fr; }
     }
 
     .io-label {
@@ -241,7 +274,7 @@
       width: 100%;
       min-height: 112px;
       font-family: var(--mono);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.5;
       padding: 10px 12px;
       border-radius: 8px;
@@ -249,11 +282,6 @@
       background: var(--surface-alt);
       color: var(--text);
       resize: vertical;
-    }
-
-    textarea:focus {
-      outline: none;
-      border-color: var(--accent);
     }
 
     .output-box {
@@ -270,10 +298,7 @@
       margin-top: 12px;
     }
 
-    .preset-row span {
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
+    .preset-row span { font-size: 0.78rem; color: var(--muted); }
 
     .panel-header {
       display: flex;
@@ -284,11 +309,7 @@
       margin-bottom: 12px;
     }
 
-    .panel-title {
-      margin: 0;
-      font-size: 0.98rem;
-      font-weight: 700;
-    }
+    .panel-title { margin: 0; font-size: 0.98rem; font-weight: 700; }
 
     .legend {
       display: flex;
@@ -298,24 +319,11 @@
       color: var(--muted);
     }
 
-    .legend-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
 
-    .swatch {
-      width: 11px;
-      height: 11px;
-      border-radius: 3px;
-      display: inline-block;
-    }
+    .swatch { width: 11px; height: 11px; border-radius: 3px; display: inline-block; }
 
-    .chart-scroll {
-      width: 100%;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
+    .chart-scroll { width: 100%; overflow-x: auto; padding-bottom: 4px; }
 
     .freq-chart {
       display: grid;
@@ -323,7 +331,7 @@
       gap: 4px;
       align-items: end;
       min-width: 620px;
-      height: 196px;
+      height: 190px;
       padding-top: 14px;
       border-bottom: 1px solid var(--border);
     }
@@ -343,7 +351,7 @@
       justify-content: center;
       gap: 2px;
       width: 100%;
-      height: 156px;
+      height: 150px;
     }
 
     .bar {
@@ -353,19 +361,9 @@
       transition: height 0.16s ease, opacity 0.15s ease;
     }
 
-    .bar.english {
-      background: var(--english-bar);
-      opacity: 0.78;
-    }
-
-    .bar.observed {
-      background: var(--observed-bar);
-    }
-
-    .freq-col:hover .bar {
-      opacity: 1;
-      filter: brightness(1.1);
-    }
+    .bar.english { background: var(--english-bar); opacity: 0.78; }
+    .bar.observed { background: var(--observed-bar); }
+    .freq-col:hover .bar { opacity: 1; filter: brightness(1.1); }
 
     .letter-label {
       font-family: var(--mono);
@@ -375,18 +373,18 @@
       user-select: none;
     }
 
-    .chi-chart {
+    .mini-chart {
       display: grid;
-      grid-template-columns: repeat(26, minmax(18px, 1fr));
-      gap: 4px;
+      gap: 5px;
       align-items: end;
-      min-width: 540px;
-      height: 120px;
+      min-width: 480px;
+      height: 126px;
       padding-top: 10px;
       border-bottom: 1px solid var(--border);
+      position: relative;
     }
 
-    .chi-col {
+    .mini-col {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -395,15 +393,15 @@
       cursor: pointer;
     }
 
-    .chi-bar-wrap {
+    .mini-bar-wrap {
       width: 100%;
-      height: 86px;
+      height: 90px;
       display: flex;
       align-items: flex-end;
       justify-content: center;
     }
 
-    .chi-bar {
+    .mini-bar {
       width: 72%;
       min-height: 2px;
       background: var(--chi-track);
@@ -411,23 +409,27 @@
       transition: height 0.16s ease, background 0.15s ease;
     }
 
-    .chi-col.is-best .chi-bar {
-      background: var(--best-bar);
+    .mini-col.is-best .mini-bar { background: var(--best-bar); }
+    .mini-col.is-current .mini-bar { background: var(--current-bar); }
+    .mini-col.is-current.is-best .mini-bar { background: var(--best-bar); box-shadow: 0 0 0 2px var(--text); }
+    .mini-col.is-current .letter-label,
+    .mini-col.is-best .letter-label { color: var(--text); font-weight: 700; }
+
+    .ref-line {
+      position: absolute;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed var(--best-bar);
+      pointer-events: none;
     }
 
-    .chi-col.is-current .chi-bar {
-      background: var(--current-bar);
-    }
-
-    .chi-col.is-current.is-best .chi-bar {
-      background: var(--best-bar);
-      box-shadow: 0 0 0 2px var(--text);
-    }
-
-    .chi-col.is-current .letter-label,
-    .chi-col.is-best .letter-label {
-      color: var(--text);
-      font-weight: 700;
+    .ref-tag {
+      position: absolute;
+      right: 2px;
+      top: -17px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--best-bar);
     }
 
     .hover-readout {
@@ -455,22 +457,37 @@
       border: 1px solid var(--border);
     }
 
-    .map-cell .top {
-      color: var(--muted);
-      display: block;
+    .map-cell .top { color: var(--muted); display: block; }
+    .map-cell .arrow { color: var(--muted); font-size: 0.65rem; display: block; line-height: 1; }
+    .map-cell .bottom { color: var(--accent); font-weight: 700; display: block; }
+
+    .ranked-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .map-cell .arrow {
-      color: var(--muted);
-      font-size: 0.65rem;
-      display: block;
-      line-height: 1;
+    .ranked-item {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      cursor: pointer;
     }
 
-    .map-cell .bottom {
-      color: var(--accent);
-      font-weight: 700;
-      display: block;
+    .ranked-item:hover { border-color: var(--accent); }
+    .ranked-meta { color: var(--accent); font-weight: 700; margin-bottom: 4px; }
+
+    .formula-box {
+      font-family: var(--mono);
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      display: inline-block;
     }
 
     footer {
@@ -485,100 +502,227 @@
   <div class="container">
     <header>
       <div>
-        <h1>Caesar Cipher &amp; Frequency Visualizer</h1>
-        <p class="subtitle">Slide through all 26 shifts and watch the χ² distance drop to its minimum on English text.</p>
+        <h1>Classical Cipher &amp; Frequency Visualizer</h1>
+        <p class="subtitle">Explore Caesar (χ²), Vigenère (Index of Coincidence), and Affine (modular inverses) interactively offline.</p>
       </div>
       <div class="header-actions">
         <button id="themeToggle" type="button">Dark mode</button>
-        <button id="autoCrackBtn" class="primary" type="button">Auto-Crack (min χ²)</button>
       </div>
     </header>
 
-    <section class="panel" aria-label="Controls and text">
-      <div class="controls-row">
-        <div class="slider-group">
-          <button id="decShift" type="button" aria-label="Decrease shift">−</button>
-          <input id="shiftSlider" type="range" min="0" max="25" value="0" aria-label="Shift amount" />
-          <button id="incShift" type="button" aria-label="Increase shift">+</button>
-          <div class="shift-pill" id="shiftDisplay">-0</div>
-        </div>
-        <div class="stats">
-          <div class="stat">
-            <span class="stat-label">Current χ²</span>
-            <span class="stat-value" id="currentChi">—</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Best shift</span>
-            <span class="stat-value is-best" id="bestShiftDisplay">—</span>
-          </div>
-          <div class="stat">
-            <span class="stat-label">Letters</span>
-            <span class="stat-value" id="letterCount">0</span>
-          </div>
-        </div>
-      </div>
+    <nav class="tabs" role="tablist" aria-label="Cipher modes">
+      <button type="button" class="tab-btn active" role="tab" data-tab="caesar" aria-selected="true">Caesar (χ²)</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="vigenere" aria-selected="false">Vigenère (IoC)</button>
+      <button type="button" class="tab-btn" role="tab" data-tab="affine" aria-selected="false">Affine (mod 26)</button>
+    </nav>
 
-      <div class="io-grid">
-        <div>
-          <div class="io-label">
-            <label for="inputText">Input text (ciphertext or plaintext)</label>
-            <button id="clearBtn" type="button" class="chip">Clear</button>
+    <!-- ===================== CAESAR TAB ===================== -->
+    <div id="tab-caesar" class="tab-pane active">
+      <section class="panel">
+        <div class="controls-row">
+          <div class="slider-group">
+            <button id="decShift" type="button" aria-label="Decrease shift">−</button>
+            <input id="shiftSlider" type="range" min="0" max="25" value="0" aria-label="Shift amount" />
+            <button id="incShift" type="button" aria-label="Increase shift">+</button>
+            <div class="pill" id="shiftDisplay">-0</div>
           </div>
-          <textarea id="inputText" spellcheck="false"></textarea>
-        </div>
-        <div>
-          <div class="io-label">
-            <span>Shifted output (decrypt shift = <span id="outShiftLabel">0</span>)</span>
-            <button id="copyBtn" type="button" class="chip">Copy</button>
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-label">Current χ²</span>
+              <span class="stat-value" id="currentChi">—</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Best shift</span>
+              <span class="stat-value is-best" id="bestShiftDisplay">—</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Letters</span>
+              <span class="stat-value" id="letterCount">0</span>
+            </div>
+            <button id="autoCrackBtn" class="primary" type="button">Auto-Crack (min χ²)</button>
           </div>
-          <div id="outputText" class="output-box" aria-live="polite"></div>
         </div>
-      </div>
 
-      <div class="preset-row">
-        <span>Samples:</span>
-        <button type="button" class="chip preset" data-text="Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu. Grq'w irujhw wr frpsduh wkh revhuyhg ohwwhu iuhtxhqflhv djdlqvw wbslfdo Hqjolvk wr zdwfk wkh fkl-vtxduhg vfruh gurs!">Secret message (shift 3)</button>
-        <button type="button" class="chip preset" data-text="Gur Pnrfne pvcure vf n fhofgvghgvba pvcure jurer rnpu yrggre vf ercynprq ol n yrggre fbzr svkrq ahzore bs cbfvgvbaf qbja gur nycunorg. Serdhrapl nanylfvf oernxf vg rssbegyrffyl!">ROT13 quote (shift 13)</button>
-        <button type="button" class="chip preset" data-text="DEXXEGOD">Short caveat: DEXXEGOD (shift 4)</button>
-      </div>
-    </section>
-
-    <section class="panel" aria-label="Letter frequency comparison">
-      <div class="panel-header">
-        <h2 class="panel-title">Letter Frequencies: Output vs. Typical English</h2>
-        <div class="legend">
-          <span class="legend-item"><span class="swatch" style="background: var(--english-bar);"></span>Expected English (%)</span>
-          <span class="legend-item"><span class="swatch" style="background: var(--observed-bar);"></span>Current output (%)</span>
+        <div class="io-grid">
+          <div>
+            <div class="io-label">
+              <label for="inputText">Input text (ciphertext or plaintext)</label>
+              <button id="clearBtn" type="button" class="chip">Clear</button>
+            </div>
+            <textarea id="inputText" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <div class="io-label">
+              <span>Shifted output (decrypt shift = <span id="outShiftLabel">0</span>)</span>
+              <button id="copyBtn" type="button" class="chip">Copy</button>
+            </div>
+            <div id="outputText" class="output-box" aria-live="polite"></div>
+          </div>
         </div>
-      </div>
-      <div class="chart-scroll">
-        <div id="freqChart" class="freq-chart"></div>
-      </div>
-      <div id="freqReadout" class="hover-readout">Hover any letter bar to inspect observed %, expected %, and its χ² contribution.</div>
-    </section>
 
-    <section class="panel" aria-label="Chi-squared score across all 26 shifts">
-      <div class="panel-header">
-        <h2 class="panel-title">χ² Score Across All 26 Shifts (Click a Bar to Jump)</h2>
-        <div class="legend">
-          <span class="legend-item"><span class="swatch" style="background: var(--best-bar);"></span>Minimum χ² (best guess)</span>
-          <span class="legend-item"><span class="swatch" style="background: var(--current-bar);"></span>Selected shift</span>
+        <div class="preset-row">
+          <span>Samples:</span>
+          <button type="button" class="chip preset" data-text="Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu. Grq'w irujhw wr frpsduh wkh revhuyhg ohwwhu iuhtxhqflhv djdlqvw wbslfdo Hqjolvk wr zdwfk wkh fkl-vtxduhg vfruh gurs!">Secret message (shift 3)</button>
+          <button type="button" class="chip preset" data-text="Gur Pnrfne pvcure vf n fhofgvghgvba pvcure jurer rnpu yrggre vf ercynprq ol n yrggre fbzr svkrq ahzore bs cbfvgvbaf qbja gur nycunorg. Serdhrapl nanylfvf oernxf vg rssbegyrffyl!">ROT13 quote (shift 13)</button>
+          <button type="button" class="chip preset" data-text="DEXXEGOD">Short caveat: DEXXEGOD (shift 4)</button>
         </div>
-      </div>
-      <div class="chart-scroll">
-        <div id="chiChart" class="chi-chart"></div>
-      </div>
-      <div id="chiReadout" class="hover-readout">Lower χ² = closer match to typical English letter distribution.</div>
-    </section>
+      </section>
 
-    <section class="panel" aria-label="Alphabet mapping">
-      <div class="panel-header">
-        <h2 class="panel-title">Current Shift Mapping (Input → Output)</h2>
-      </div>
-      <div class="chart-scroll">
-        <div id="alphabetStrip" class="alphabet-strip"></div>
-      </div>
-    </section>
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Letter Frequencies: Output vs. Typical English</h2>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background: var(--english-bar);"></span>Expected English (%)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--observed-bar);"></span>Current output (%)</span>
+          </div>
+        </div>
+        <div class="chart-scroll">
+          <div id="freqChart" class="freq-chart"></div>
+        </div>
+        <div id="freqReadout" class="hover-readout">Hover any letter bar to inspect observed %, expected %, and its χ² contribution.</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">χ² Score Across All 26 Shifts (Click a Bar to Jump)</h2>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background: var(--best-bar);"></span>Minimum χ² (best guess)</span>
+            <span class="legend-item"><span class="swatch" style="background: var(--current-bar);"></span>Selected shift</span>
+          </div>
+        </div>
+        <div class="chart-scroll">
+          <div id="chiChart" class="mini-chart" style="grid-template-columns: repeat(26, minmax(18px, 1fr));"></div>
+        </div>
+        <div id="chiReadout" class="hover-readout">Lower χ² = closer match to typical English letter distribution.</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Current Shift Mapping (Input → Output)</h2>
+        </div>
+        <div class="chart-scroll">
+          <div id="alphabetStrip" class="alphabet-strip"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================== VIGENERE TAB ===================== -->
+    <div id="tab-vigenere" class="tab-pane">
+      <section class="panel">
+        <div class="controls-row">
+          <div class="control-group">
+            <button id="vigEncMode" type="button" class="chip">Encrypt</button>
+            <button id="vigDecMode" type="button" class="chip active">Decrypt</button>
+            <label for="vigKey" style="font-size: 0.82rem; color: var(--muted); font-weight: 600;">Key:</label>
+            <input id="vigKey" type="text" value="LEMON" style="width: 150px;" spellcheck="false" />
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-label">Text IoC</span>
+              <span class="stat-value" id="vigTextIoc">—</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Best Key</span>
+              <span class="stat-value is-best" id="vigBestKey">—</span>
+            </div>
+            <button id="vigCrackBtn" class="primary" type="button">Auto-Crack (IoC + χ²)</button>
+          </div>
+        </div>
+
+        <div class="io-grid">
+          <div>
+            <div class="io-label"><label for="vigInput">Input text</label></div>
+            <textarea id="vigInput" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <div class="io-label">
+              <span>Output (<span id="vigModeLabel">Decrypt</span>)</span>
+              <button id="vigCopyBtn" type="button" class="chip">Copy</button>
+            </div>
+            <div id="vigOutput" class="output-box"></div>
+          </div>
+        </div>
+
+        <div class="preset-row">
+          <span>Samples:</span>
+          <button id="vigSampleLemon" type="button" class="chip">Load LEMON ciphertext</button>
+          <button id="vigSamplePlain" type="button" class="chip">Load plaintext</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Average Column Index of Coincidence (Click a Bar to Crack That Key Length)</h2>
+          <div class="legend">
+            <span class="legend-item"><span class="swatch" style="background: var(--best-bar);"></span>Detected key length (and multiples)</span>
+            <span class="legend-item">Dashed line = English IoC (0.0667)</span>
+          </div>
+        </div>
+        <div class="chart-scroll">
+          <div id="iocChart" class="mini-chart" style="grid-template-columns: repeat(16, minmax(26px, 1fr));"></div>
+        </div>
+        <div id="iocReadout" class="hover-readout">Random uniform letters ≈ 0.0385 · English prose ≈ 0.0667.</div>
+      </section>
+    </div>
+
+    <!-- ===================== AFFINE TAB ===================== -->
+    <div id="tab-affine" class="tab-pane">
+      <section class="panel">
+        <div class="controls-row">
+          <div class="control-group">
+            <button id="affEncMode" type="button" class="chip">Encrypt</button>
+            <button id="affDecMode" type="button" class="chip active">Decrypt</button>
+            <label for="affA" style="font-size: 0.82rem; color: var(--muted); font-weight: 600;">a (coprime to 26):</label>
+            <select id="affA"></select>
+            <label for="affB" style="font-size: 0.82rem; color: var(--muted); font-weight: 600;">b:</label>
+            <input id="affB" type="range" min="0" max="25" value="15" style="width: 110px;" />
+            <span class="pill" id="affBVal" style="min-width: 44px;">15</span>
+          </div>
+          <div class="stats">
+            <div class="stat">
+              <span class="stat-label">a⁻¹ mod 26</span>
+              <span class="stat-value" id="affInvVal">—</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Output χ²</span>
+              <span class="stat-value" id="affChiVal">—</span>
+            </div>
+            <button id="affCrackBtn" class="primary" type="button">Auto-Crack (312 keys)</button>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <span class="formula-box" id="affFormula">D(y) = a⁻¹ · (y − b) mod 26</span>
+        </div>
+
+        <div class="io-grid">
+          <div>
+            <div class="io-label"><label for="affInput">Input text</label></div>
+            <textarea id="affInput" spellcheck="false"></textarea>
+          </div>
+          <div>
+            <div class="io-label">
+              <span>Output (<span id="affModeLabel">Decrypt</span>)</span>
+              <button id="affCopyBtn" type="button" class="chip">Copy</button>
+            </div>
+            <div id="affOutput" class="output-box"></div>
+          </div>
+        </div>
+
+        <div class="preset-row">
+          <span>Samples:</span>
+          <button id="affSampleEnc" type="button" class="chip">Load (a=7, b=15) ciphertext</button>
+          <button id="affSamplePlain" type="button" class="chip">Load plaintext</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Top 3 Candidates Across All 312 Valid (a, b) Keys (Click to Apply)</h2>
+        </div>
+        <div id="affTopList" class="ranked-list"></div>
+      </section>
+    </div>
 
     <footer>
       Zero-dependency offline tool · Part of <strong>Caesar-Cipher</strong> (MIT License)
@@ -595,55 +739,17 @@
       z: 0.074,
     };
     const LETTERS = Object.keys(ENGLISH_FREQ);
+    const VALID_A = [1, 3, 5, 7, 9, 11, 15, 17, 19, 21, 23, 25];
+    const ENGLISH_IOC = 0.0667;
 
-    const inputEl = document.getElementById("inputText");
-    const outputEl = document.getElementById("outputText");
-    const sliderEl = document.getElementById("shiftSlider");
-    const shiftDisplayEl = document.getElementById("shiftDisplay");
-    const outShiftLabelEl = document.getElementById("outShiftLabel");
-    const currentChiEl = document.getElementById("currentChi");
-    const bestShiftDisplayEl = document.getElementById("bestShiftDisplay");
-    const letterCountEl = document.getElementById("letterCount");
-    const freqChartEl = document.getElementById("freqChart");
-    const chiChartEl = document.getElementById("chiChart");
-    const alphabetStripEl = document.getElementById("alphabetStrip");
-    const freqReadoutEl = document.getElementById("freqReadout");
-    const chiReadoutEl = document.getElementById("chiReadout");
-    const themeToggleEl = document.getElementById("themeToggle");
-
-    const defaultSample =
-      "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu. " +
-      "Grq'w irujhw wr frpsduh wkh revhuyhg ohwwhu iuhtxhqflhv djdlqvw wbslfdo Hqjolvk wr zdwfk wkh fkl-vtxduhg vfruh gurs!";
-
-    function decryptCaesar(text, shift) {
-      const s = ((shift % 26) + 26) % 26;
-      const inv = (26 - s) % 26;
-      let out = "";
-      for (let i = 0; i < text.length; i++) {
-        const code = text.charCodeAt(i);
-        if (code >= 65 && code <= 90) {
-          out += String.fromCharCode(65 + ((code - 65 + inv) % 26));
-        } else if (code >= 97 && code <= 122) {
-          out += String.fromCharCode(97 + ((code - 97 + inv) % 26));
-        } else {
-          out += text[i];
-        }
-      }
-      return out;
-    }
-
+    // ---------- Shared helpers ----------
     function countLetters(text) {
       const counts = new Array(26).fill(0);
       let total = 0;
       for (let i = 0; i < text.length; i++) {
         const code = text.charCodeAt(i);
-        if (code >= 65 && code <= 90) {
-          counts[code - 65]++;
-          total++;
-        } else if (code >= 97 && code <= 122) {
-          counts[code - 97]++;
-          total++;
-        }
+        if (code >= 65 && code <= 90) { counts[code - 65]++; total++; }
+        else if (code >= 97 && code <= 122) { counts[code - 97]++; total++; }
       }
       return { counts, total };
     }
@@ -659,9 +765,201 @@
       return score;
     }
 
-    // Build static DOM bars once for smooth CSS height transitions
-    const freqCols = [];
-    LETTERS.forEach((ch, idx) => {
+    function chiSquaredText(text) {
+      const { counts, total } = countLetters(text);
+      return chiSquared(counts, total);
+    }
+
+    function caesarShift(text, shift) {
+      const s = ((shift % 26) + 26) % 26;
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        const code = text.charCodeAt(i);
+        if (code >= 65 && code <= 90) out += String.fromCharCode(65 + ((code - 65 + s) % 26));
+        else if (code >= 97 && code <= 122) out += String.fromCharCode(97 + ((code - 97 + s) % 26));
+        else out += text[i];
+      }
+      return out;
+    }
+
+    function decryptCaesar(text, shift) {
+      return caesarShift(text, -shift);
+    }
+
+    function crackCaesar(text) {
+      let bestShift = 0, bestScore = Infinity, bestPlain = text;
+      for (let s = 0; s < 26; s++) {
+        const plain = decryptCaesar(text, s);
+        const sc = chiSquaredText(plain);
+        if (sc < bestScore) { bestScore = sc; bestShift = s; bestPlain = plain; }
+      }
+      return { shift: bestShift, plaintext: bestPlain, score: bestScore };
+    }
+
+    function lettersOnly(text) {
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        const c = text.charCodeAt(i);
+        if (c >= 65 && c <= 90) out += String.fromCharCode(c + 32);
+        else if (c >= 97 && c <= 122) out += text[i];
+      }
+      return out;
+    }
+
+    function computeIoC(text) {
+      const { counts, total } = countLetters(text);
+      if (total < 2) return 0;
+      let num = 0;
+      for (let i = 0; i < 26; i++) num += counts[i] * (counts[i] - 1);
+      return num / (total * (total - 1));
+    }
+
+    function vigTransform(text, key, decryptMode) {
+      const shifts = [];
+      for (let i = 0; i < key.length; i++) {
+        const c = key.charCodeAt(i);
+        if (c >= 65 && c <= 90) shifts.push(c - 65);
+        else if (c >= 97 && c <= 122) shifts.push(c - 97);
+      }
+      if (!shifts.length) return text;
+      let out = "", ki = 0;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const c = ch.charCodeAt(0);
+        if ((c >= 65 && c <= 90) || (c >= 97 && c <= 122)) {
+          const s = shifts[ki % shifts.length];
+          out += caesarShift(ch, decryptMode ? -s : s);
+          ki++;
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    function reduceKey(key) {
+      for (let p = 1; p <= Math.floor(key.length / 2); p++) {
+        if (key.length % p === 0 && key.slice(0, p).repeat(key.length / p) === key) {
+          return key.slice(0, p);
+        }
+      }
+      return key;
+    }
+
+    function estimateIoCTable(text, maxK = 16) {
+      const letters = lettersOnly(text);
+      const limit = Math.max(1, Math.min(maxK, Math.floor(letters.length / 2)));
+      const rows = [];
+      for (let k = 1; k <= limit; k++) {
+        const cols = Array.from({ length: k }, () => "");
+        for (let i = 0; i < letters.length; i++) cols[i % k] += letters[i];
+        const avgIoC = cols.reduce((acc, col) => acc + computeIoC(col), 0) / k;
+        rows.push({ length: k, avgIoC });
+      }
+      return rows;
+    }
+
+    function crackVigenereLen(text, k) {
+      const letters = lettersOnly(text);
+      const cols = Array.from({ length: k }, () => "");
+      for (let i = 0; i < letters.length; i++) cols[i % k] += letters[i];
+      const key = cols.map((col) => LETTERS[col.length ? crackCaesar(col).shift : 0]).join("");
+      const plaintext = vigTransform(text, key, true);
+      return { key, keyLength: k, plaintext, score: chiSquaredText(plaintext) };
+    }
+
+    function autoCrackVigenere(text) {
+      const table = estimateIoCTable(text, 16);
+      const top = [...table].sort((a, b) => b.avgIoC - a.avgIoC).slice(0, 8).map((r) => r.length);
+      let best = null, bestAdj = Infinity;
+      for (const k of top) {
+        const cand = crackVigenereLen(text, k);
+        const adj = cand.score + 8 * k;
+        if (adj < bestAdj) { bestAdj = adj; best = cand; }
+      }
+      if (!best) return { key: "", keyLength: 0, plaintext: text, score: Infinity, table };
+      best.key = reduceKey(best.key);
+      best.keyLength = best.key.length;
+      return { ...best, table };
+    }
+
+    function modInverse(a) {
+      const am = ((a % 26) + 26) % 26;
+      for (let x = 1; x < 26; x++) if ((am * x) % 26 === 1) return x;
+      return null;
+    }
+
+    function affineTransform(text, a, b, decryptMode) {
+      const am = ((a % 26) + 26) % 26;
+      const bm = ((b % 26) + 26) % 26;
+      const aInv = modInverse(am);
+      if (aInv === null) return text;
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        const c = text.charCodeAt(i);
+        if (c >= 65 && c <= 90) {
+          const x = c - 65;
+          const y = decryptMode ? (((aInv * (x - bm)) % 26) + 26) % 26 : (am * x + bm) % 26;
+          out += String.fromCharCode(65 + y);
+        } else if (c >= 97 && c <= 122) {
+          const x = c - 97;
+          const y = decryptMode ? (((aInv * (x - bm)) % 26) + 26) % 26 : (am * x + bm) % 26;
+          out += String.fromCharCode(97 + y);
+        } else {
+          out += text[i];
+        }
+      }
+      return out;
+    }
+
+    function copyHelper(text, btn) {
+      if (!navigator.clipboard) return;
+      navigator.clipboard.writeText(text).then(() => {
+        const prev = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = prev; }, 1200);
+      }).catch(() => {});
+    }
+
+    // ---------- Theme & Tabs ----------
+    const themeToggleEl = document.getElementById("themeToggle");
+    themeToggleEl.addEventListener("click", () => {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
+      themeToggleEl.textContent = isDark ? "Dark mode" : "Light mode";
+    });
+
+    let activeTab = "caesar";
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".tab-btn").forEach((b) => {
+          const on = b === btn;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        document.querySelectorAll(".tab-pane").forEach((p) => {
+          p.classList.toggle("active", p.id === `tab-${activeTab}`);
+        });
+      });
+    });
+
+    // ---------- Caesar Tab ----------
+    const inputEl = document.getElementById("inputText");
+    const outputEl = document.getElementById("outputText");
+    const sliderEl = document.getElementById("shiftSlider");
+    const shiftDisplayEl = document.getElementById("shiftDisplay");
+    const outShiftLabelEl = document.getElementById("outShiftLabel");
+    const currentChiEl = document.getElementById("currentChi");
+    const bestShiftDisplayEl = document.getElementById("bestShiftDisplay");
+    const letterCountEl = document.getElementById("letterCount");
+    const freqChartEl = document.getElementById("freqChart");
+    const chiChartEl = document.getElementById("chiChart");
+    const alphabetStripEl = document.getElementById("alphabetStrip");
+    const freqReadoutEl = document.getElementById("freqReadout");
+    const chiReadoutEl = document.getElementById("chiReadout");
+
+    const freqCols = LETTERS.map((ch, idx) => {
       const col = document.createElement("div");
       col.className = "freq-col";
       const pair = document.createElement("div");
@@ -670,67 +968,54 @@
       engBar.className = "bar english";
       const obsBar = document.createElement("div");
       obsBar.className = "bar observed";
-      pair.appendChild(engBar);
-      pair.appendChild(obsBar);
+      pair.append(engBar, obsBar);
       const label = document.createElement("div");
       label.className = "letter-label";
       label.textContent = ch.toUpperCase();
-      col.appendChild(pair);
-      col.appendChild(label);
+      col.append(pair, label);
       freqChartEl.appendChild(col);
-      freqCols.push({ col, engBar, obsBar, idx, ch });
+      return { col, engBar, obsBar, idx, ch };
     });
 
-    const chiCols = [];
-    for (let s = 0; s < 26; s++) {
+    const chiCols = Array.from({ length: 26 }, (_, s) => {
       const col = document.createElement("div");
-      col.className = "chi-col";
+      col.className = "mini-col";
       const wrap = document.createElement("div");
-      wrap.className = "chi-bar-wrap";
+      wrap.className = "mini-bar-wrap";
       const bar = document.createElement("div");
-      bar.className = "chi-bar";
+      bar.className = "mini-bar";
       wrap.appendChild(bar);
       const label = document.createElement("div");
       label.className = "letter-label";
       label.textContent = s;
-      col.appendChild(wrap);
-      col.appendChild(label);
-      col.addEventListener("click", () => {
-        sliderEl.value = s;
-        render();
-      });
+      col.append(wrap, label);
+      col.addEventListener("click", () => { sliderEl.value = s; renderCaesar(); });
       chiChartEl.appendChild(col);
-      chiCols.push({ col, bar, shift: s });
-    }
+      return { col, bar, shift: s };
+    });
 
-    const mapCells = [];
-    LETTERS.forEach((ch) => {
+    const mapCells = LETTERS.map((ch) => {
       const cell = document.createElement("div");
       cell.className = "map-cell";
       cell.innerHTML = `<span class="top">${ch.toUpperCase()}</span><span class="arrow">↓</span><span class="bottom">${ch.toUpperCase()}</span>`;
       alphabetStripEl.appendChild(cell);
-      mapCells.push(cell.querySelector(".bottom"));
+      return cell.querySelector(".bottom");
     });
 
-    let lastBestShift = 0;
-    let lastScores = new Array(26).fill(Infinity);
-    let lastCounts = new Array(26).fill(0);
-    let lastTotal = 0;
+    let lastBestShift = 0, lastScores = [], lastCounts = [], lastTotal = 0;
 
     freqCols.forEach(({ col, idx, ch }) => {
       col.addEventListener("mouseenter", () => {
         const engPct = ENGLISH_FREQ[ch];
-        if (lastTotal === 0) {
-          freqReadoutEl.textContent = `${ch.toUpperCase()}: expected ${engPct.toFixed(2)}% (enter letters to compare)`;
+        if (!lastTotal) {
+          freqReadoutEl.textContent = `${ch.toUpperCase()}: expected ${engPct.toFixed(2)}%`;
           return;
         }
         const obsCount = lastCounts[idx];
         const obsPct = (obsCount / lastTotal) * 100;
-        const expectedCount = lastTotal * (engPct / 100);
-        const contrib = ((obsCount - expectedCount) ** 2) / expectedCount;
-        freqReadoutEl.textContent =
-          `${ch.toUpperCase()}: observed ${obsPct.toFixed(2)}% (${obsCount}/${lastTotal}) · ` +
-          `expected ${engPct.toFixed(2)}% (${expectedCount.toFixed(1)}) · χ² part = ${contrib.toFixed(2)}`;
+        const exp = lastTotal * (engPct / 100);
+        const part = ((obsCount - exp) ** 2) / exp;
+        freqReadoutEl.textContent = `${ch.toUpperCase()}: observed ${obsPct.toFixed(2)}% (${obsCount}/${lastTotal}) · expected ${engPct.toFixed(2)}% (${exp.toFixed(1)}) · χ² part = ${part.toFixed(2)}`;
       });
     });
 
@@ -743,149 +1028,269 @@
       });
     });
 
-    function render() {
+    function renderCaesar() {
       const text = inputEl.value;
       const shift = parseInt(sliderEl.value, 10) || 0;
       const output = decryptCaesar(text, shift);
-
       shiftDisplayEl.textContent = `-${shift}`;
       outShiftLabelEl.textContent = shift;
       outputEl.textContent = output;
 
-      // Compute chi^2 for all 26 shifts
       const scores = new Array(26);
-      let bestShift = 0;
-      let bestScore = Infinity;
-      let maxScore = 1;
-
+      let bestShift = 0, bestScore = Infinity, maxScore = 1;
       for (let s = 0; s < 26; s++) {
-        const { counts, total } = countLetters(decryptCaesar(text, s));
-        const sc = chiSquared(counts, total);
+        const sc = chiSquaredText(decryptCaesar(text, s));
         scores[s] = sc;
-        if (sc < bestScore) {
-          bestScore = sc;
-          bestShift = s;
-        }
-        if (Number.isFinite(sc) && sc > maxScore) {
-          maxScore = sc;
-        }
+        if (sc < bestScore) { bestScore = sc; bestShift = s; }
+        if (Number.isFinite(sc) && sc > maxScore) maxScore = sc;
       }
-
       lastBestShift = bestShift;
       lastScores = scores;
 
-      // Current shift frequencies
       const { counts, total } = countLetters(output);
       lastCounts = counts;
       lastTotal = total;
       letterCountEl.textContent = total;
-
       const curScore = scores[shift];
       currentChiEl.textContent = Number.isFinite(curScore) ? curScore.toFixed(2) : "—";
       currentChiEl.classList.toggle("is-best", Number.isFinite(curScore) && shift === bestShift);
-      bestShiftDisplayEl.textContent = Number.isFinite(bestScore)
-        ? `${bestShift} (${bestScore.toFixed(1)})`
-        : "—";
+      bestShiftDisplayEl.textContent = Number.isFinite(bestScore) ? `${bestShift} (${bestScore.toFixed(1)})` : "—";
 
-      // Update frequency bars (scale to max percentage shown)
       let maxPct = 14;
       for (let i = 0; i < 26; i++) {
-        if (total > 0) {
-          const pct = (counts[i] / total) * 100;
-          if (pct > maxPct) maxPct = pct;
-        }
-        if (ENGLISH_FREQ[LETTERS[i]] > maxPct) maxPct = ENGLISH_FREQ[LETTERS[i]];
+        if (total > 0) maxPct = Math.max(maxPct, (counts[i] / total) * 100);
+        maxPct = Math.max(maxPct, ENGLISH_FREQ[LETTERS[i]]);
       }
-
       freqCols.forEach(({ engBar, obsBar, idx, ch }) => {
         const engPct = ENGLISH_FREQ[ch];
         const obsPct = total > 0 ? (counts[idx] / total) * 100 : 0;
         engBar.style.height = `${Math.max(1, (engPct / maxPct) * 100)}%`;
         obsBar.style.height = `${total > 0 ? Math.max(obsPct > 0 ? 1 : 0, (obsPct / maxPct) * 100) : 0}%`;
       });
-
-      // Update chi^2 bar chart
       chiCols.forEach(({ col, bar, shift: s }) => {
         const sc = scores[s];
-        const pct = Number.isFinite(sc) ? Math.max(4, (sc / maxScore) * 100) : 4;
-        bar.style.height = `${pct}%`;
+        bar.style.height = `${Number.isFinite(sc) ? Math.max(4, (sc / maxScore) * 100) : 4}%`;
         col.classList.toggle("is-best", Number.isFinite(bestScore) && s === bestShift);
         col.classList.toggle("is-current", s === shift);
       });
-
-      // Update alphabet strip
       const inv = (26 - shift) % 26;
-      mapCells.forEach((bottomEl, i) => {
-        bottomEl.textContent = LETTERS[(i + inv) % 26].toUpperCase();
+      mapCells.forEach((el, i) => { el.textContent = LETTERS[(i + inv) % 26].toUpperCase(); });
+    }
+
+    inputEl.addEventListener("input", renderCaesar);
+    sliderEl.addEventListener("input", renderCaesar);
+    document.getElementById("decShift").addEventListener("click", () => { sliderEl.value = (parseInt(sliderEl.value, 10) + 25) % 26; renderCaesar(); });
+    document.getElementById("incShift").addEventListener("click", () => { sliderEl.value = (parseInt(sliderEl.value, 10) + 1) % 26; renderCaesar(); });
+    document.getElementById("autoCrackBtn").addEventListener("click", () => { sliderEl.value = lastBestShift; renderCaesar(); });
+    document.getElementById("clearBtn").addEventListener("click", () => { inputEl.value = ""; renderCaesar(); inputEl.focus(); });
+    document.getElementById("copyBtn").addEventListener("click", (e) => copyHelper(outputEl.textContent, e.currentTarget));
+    document.querySelectorAll(".preset").forEach((btn) => {
+      btn.addEventListener("click", () => { inputEl.value = btn.getAttribute("data-text"); sliderEl.value = 0; renderCaesar(); });
+    });
+    document.addEventListener("keydown", (e) => {
+      if (activeTab !== "caesar" || document.activeElement === inputEl) return;
+      if (e.key === "ArrowRight") { sliderEl.value = (parseInt(sliderEl.value, 10) + 1) % 26; renderCaesar(); }
+      else if (e.key === "ArrowLeft") { sliderEl.value = (parseInt(sliderEl.value, 10) + 25) % 26; renderCaesar(); }
+    });
+
+    // ---------- Vigenere Tab ----------
+    const vigPlainSample =
+      "Frequency analysis works against a Caesar cipher because every letter is shifted by the same amount. " +
+      "A Vigenere cipher hides those letter frequencies using a repeating keyword, making it harder to break. " +
+      "However, once you estimate the key length with the Index of Coincidence, each column becomes a simple Caesar cipher that chi-squared scoring can solve automatically.";
+    const vigInputEl = document.getElementById("vigInput");
+    const vigOutputEl = document.getElementById("vigOutput");
+    const vigKeyEl = document.getElementById("vigKey");
+    const vigModeLabelEl = document.getElementById("vigModeLabel");
+    const vigTextIocEl = document.getElementById("vigTextIoc");
+    const vigBestKeyEl = document.getElementById("vigBestKey");
+    const iocChartEl = document.getElementById("iocChart");
+    const iocReadoutEl = document.getElementById("iocReadout");
+    let vigDecryptMode = true;
+
+    function renderVigenere() {
+      const text = vigInputEl.value;
+      const key = vigKeyEl.value;
+      vigModeLabelEl.textContent = vigDecryptMode ? "Decrypt" : "Encrypt";
+      vigOutputEl.textContent = vigTransform(text, key, vigDecryptMode);
+      vigTextIocEl.textContent = computeIoC(text).toFixed(4);
+
+      const table = estimateIoCTable(text, 16);
+      const cracked = autoCrackVigenere(text);
+      vigBestKeyEl.textContent = cracked.key ? `${cracked.key.toUpperCase()} (k=${cracked.keyLength})` : "—";
+
+      iocChartEl.innerHTML = "";
+      const maxIoc = Math.max(0.085, ...table.map((r) => r.avgIoC));
+      const refPct = (ENGLISH_IOC / maxIoc) * 90;
+      const refLine = document.createElement("div");
+      refLine.className = "ref-line";
+      refLine.style.bottom = `${36 + refPct}px`;
+      refLine.innerHTML = `<span class="ref-tag">English 0.0667</span>`;
+      iocChartEl.appendChild(refLine);
+
+      table.forEach(({ length, avgIoC }) => {
+        const col = document.createElement("div");
+        col.className = "mini-col";
+        if (cracked.keyLength > 0 && length === cracked.keyLength) col.classList.add("is-current", "is-best");
+        else if (cracked.keyLength > 0 && length % cracked.keyLength === 0) col.classList.add("is-best");
+        const wrap = document.createElement("div");
+        wrap.className = "mini-bar-wrap";
+        const bar = document.createElement("div");
+        bar.className = "mini-bar";
+        bar.style.height = `${Math.max(3, (avgIoC / maxIoc) * 100)}%`;
+        wrap.appendChild(bar);
+        const label = document.createElement("div");
+        label.className = "letter-label";
+        label.textContent = `k=${length}`;
+        col.append(wrap, label);
+        col.addEventListener("mouseenter", () => {
+          iocReadoutEl.textContent = `k=${length}: average column IoC = ${avgIoC.toFixed(4)} (English ≈ 0.0667, random ≈ 0.0385)`;
+        });
+        col.addEventListener("click", () => {
+          const res = crackVigenereLen(vigInputEl.value, length);
+          vigDecryptMode = true;
+          document.getElementById("vigDecMode").classList.add("active");
+          document.getElementById("vigEncMode").classList.remove("active");
+          vigKeyEl.value = res.key.toUpperCase();
+          renderVigenere();
+        });
+        iocChartEl.appendChild(col);
       });
     }
 
-    inputEl.addEventListener("input", render);
-    sliderEl.addEventListener("input", render);
-
-    document.getElementById("decShift").addEventListener("click", () => {
-      sliderEl.value = (parseInt(sliderEl.value, 10) + 25) % 26;
-      render();
+    document.getElementById("vigEncMode").addEventListener("click", (e) => {
+      vigDecryptMode = false; e.currentTarget.classList.add("active"); document.getElementById("vigDecMode").classList.remove("active"); renderVigenere();
     });
-
-    document.getElementById("incShift").addEventListener("click", () => {
-      sliderEl.value = (parseInt(sliderEl.value, 10) + 1) % 26;
-      render();
+    document.getElementById("vigDecMode").addEventListener("click", (e) => {
+      vigDecryptMode = true; e.currentTarget.classList.add("active"); document.getElementById("vigEncMode").classList.remove("active"); renderVigenere();
     });
-
-    document.getElementById("autoCrackBtn").addEventListener("click", () => {
-      sliderEl.value = lastBestShift;
-      render();
+    document.getElementById("vigCrackBtn").addEventListener("click", () => {
+      const res = autoCrackVigenere(vigInputEl.value);
+      vigDecryptMode = true;
+      document.getElementById("vigDecMode").classList.add("active");
+      document.getElementById("vigEncMode").classList.remove("active");
+      if (res.key) vigKeyEl.value = res.key.toUpperCase();
+      renderVigenere();
     });
-
-    document.getElementById("clearBtn").addEventListener("click", () => {
-      inputEl.value = "";
-      render();
-      inputEl.focus();
+    document.getElementById("vigSampleLemon").addEventListener("click", () => {
+      vigInputEl.value = vigTransform(vigPlainSample, "LEMON", false); vigKeyEl.value = "A"; vigDecryptMode = true;
+      document.getElementById("vigDecMode").classList.add("active"); document.getElementById("vigEncMode").classList.remove("active");
+      renderVigenere();
     });
+    document.getElementById("vigSamplePlain").addEventListener("click", () => {
+      vigInputEl.value = vigPlainSample; vigKeyEl.value = "LEMON"; vigDecryptMode = false;
+      document.getElementById("vigEncMode").classList.add("active"); document.getElementById("vigDecMode").classList.remove("active");
+      renderVigenere();
+    });
+    document.getElementById("vigCopyBtn").addEventListener("click", (e) => copyHelper(vigOutputEl.textContent, e.currentTarget));
+    vigInputEl.addEventListener("input", renderVigenere);
+    vigKeyEl.addEventListener("input", renderVigenere);
 
-    document.getElementById("copyBtn").addEventListener("click", async (e) => {
-      try {
-        await navigator.clipboard.writeText(outputEl.textContent);
-        const btn = e.currentTarget;
-        const prev = btn.textContent;
-        btn.textContent = "Copied!";
-        setTimeout(() => { btn.textContent = prev; }, 1200);
-      } catch {
-        // Ignore clipboard errors in restricted file:// contexts
+    // ---------- Affine Tab ----------
+    const affPlainSample =
+      "The Affine cipher multiplies each letter index by a coprime key and adds a shift modulo twenty-six. " +
+      "Because only three hundred twelve valid key pairs exist, chi-squared frequency analysis breaks it immediately.";
+    const affAEl = document.getElementById("affA");
+    const affBEl = document.getElementById("affB");
+    const affBValEl = document.getElementById("affBVal");
+    const affInvValEl = document.getElementById("affInvVal");
+    const affChiValEl = document.getElementById("affChiVal");
+    const affFormulaEl = document.getElementById("affFormula");
+    const affInputEl = document.getElementById("affInput");
+    const affOutputEl = document.getElementById("affOutput");
+    const affModeLabelEl = document.getElementById("affModeLabel");
+    const affTopListEl = document.getElementById("affTopList");
+    let affDecryptMode = true;
+
+    VALID_A.forEach((a) => {
+      const opt = document.createElement("option");
+      opt.value = a;
+      opt.textContent = `${a} (inv ${modInverse(a)})`;
+      affAEl.appendChild(opt);
+    });
+    affAEl.value = "7";
+
+    function renderAffine() {
+      const a = parseInt(affAEl.value, 10);
+      const b = parseInt(affBEl.value, 10);
+      const aInv = modInverse(a);
+      const text = affInputEl.value;
+      const output = affineTransform(text, a, b, affDecryptMode);
+      affBValEl.textContent = b;
+      affInvValEl.textContent = aInv;
+      affModeLabelEl.textContent = affDecryptMode ? "Decrypt" : "Encrypt";
+      affOutputEl.textContent = output;
+      const sc = chiSquaredText(output);
+      affChiValEl.textContent = Number.isFinite(sc) ? sc.toFixed(2) : "—";
+      affFormulaEl.textContent = affDecryptMode
+        ? `D(y) = ${aInv} · (y − ${b}) mod 26`
+        : `E(x) = (${a} · x + ${b}) mod 26`;
+
+      // Rank top 3
+      const ranked = [];
+      for (const va of VALID_A) {
+        for (let vb = 0; vb < 26; vb++) {
+          const plain = affineTransform(text, va, vb, true);
+          ranked.push({ a: va, b: vb, plain, score: chiSquaredText(plain) });
+        }
       }
-    });
-
-    document.querySelectorAll(".preset").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        inputEl.value = btn.getAttribute("data-text");
-        sliderEl.value = 0;
-        render();
+      ranked.sort((x, y) => x.score - y.score);
+      affTopListEl.innerHTML = "";
+      ranked.slice(0, 3).forEach((item, idx) => {
+        const div = document.createElement("div");
+        div.className = "ranked-item";
+        div.innerHTML = `<div class="ranked-meta">#${idx + 1} · a=${item.a} (a⁻¹=${modInverse(item.a)}) · b=${item.b} · χ²=${Number.isFinite(item.score) ? item.score.toFixed(2) : "∞"}</div><div></div>`;
+        div.lastElementChild.textContent = item.plain;
+        div.addEventListener("click", () => {
+          affDecryptMode = true;
+          document.getElementById("affDecMode").classList.add("active");
+          document.getElementById("affEncMode").classList.remove("active");
+          affAEl.value = String(item.a);
+          affBEl.value = String(item.b);
+          renderAffine();
+        });
+        affTopListEl.appendChild(div);
       });
-    });
+    }
 
-    themeToggleEl.addEventListener("click", () => {
-      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
-      document.documentElement.setAttribute("data-theme", isDark ? "light" : "dark");
-      themeToggleEl.textContent = isDark ? "Dark mode" : "Light mode";
+    document.getElementById("affEncMode").addEventListener("click", (e) => {
+      affDecryptMode = false; e.currentTarget.classList.add("active"); document.getElementById("affDecMode").classList.remove("active"); renderAffine();
     });
-
-    // Keyboard arrow support when not typing in textarea
-    document.addEventListener("keydown", (e) => {
-      if (document.activeElement === inputEl) return;
-      if (e.key === "ArrowRight") {
-        sliderEl.value = (parseInt(sliderEl.value, 10) + 1) % 26;
-        render();
-      } else if (e.key === "ArrowLeft") {
-        sliderEl.value = (parseInt(sliderEl.value, 10) + 25) % 26;
-        render();
-      }
+    document.getElementById("affDecMode").addEventListener("click", (e) => {
+      affDecryptMode = true; e.currentTarget.classList.add("active"); document.getElementById("affEncMode").classList.remove("active"); renderAffine();
     });
+    document.getElementById("affCrackBtn").addEventListener("click", () => {
+      const first = affTopListEl.querySelector(".ranked-item");
+      if (first) first.click();
+    });
+    document.getElementById("affSampleEnc").addEventListener("click", () => {
+      affInputEl.value = affineTransform(affPlainSample, 7, 15, false);
+      affAEl.value = "1"; affBEl.value = "0"; affDecryptMode = true;
+      document.getElementById("affDecMode").classList.add("active"); document.getElementById("affEncMode").classList.remove("active");
+      renderAffine();
+    });
+    document.getElementById("affSamplePlain").addEventListener("click", () => {
+      affInputEl.value = affPlainSample;
+      affAEl.value = "7"; affBEl.value = "15"; affDecryptMode = false;
+      document.getElementById("affEncMode").classList.add("active"); document.getElementById("affDecMode").classList.remove("active");
+      renderAffine();
+    });
+    document.getElementById("affCopyBtn").addEventListener("click", (e) => copyHelper(affOutputEl.textContent, e.currentTarget));
+    affAEl.addEventListener("change", renderAffine);
+    affBEl.addEventListener("input", renderAffine);
+    affInputEl.addEventListener("input", renderAffine);
 
-    // Initial load
-    inputEl.value = defaultSample;
-    sliderEl.value = 0;
-    render();
+    // ---------- Initial load ----------
+    inputEl.value = "Wklv lv d vhfuhw phvvdjh wkurxjk Fdhvdu flskhu. Grq'w irujhw wr frpsduh wkh revhuyhg ohwwhu iuhtxhqflhv djdlqvw wbslfdo Hqjolvk wr zdwfk wkh fkl-vtxduhg vfruh gurs!";
+    vigInputEl.value = vigTransform(vigPlainSample, "LEMON", false);
+    vigKeyEl.value = "LEMON";
+    affInputEl.value = affineTransform(affPlainSample, 7, 15, false);
+    affAEl.value = "7";
+    affBEl.value = "15";
+
+    renderCaesar();
+    renderVigenere();
+    renderAffine();
   </script>
 </body>
 </html>
